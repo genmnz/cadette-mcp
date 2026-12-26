@@ -20,7 +20,7 @@
 | [🗄️ Public databases & records](data.md) | 28 | Search and fetch from NCBI, EMBL-EBI, UCSC, UniProt and more, then hand the record to any tool. |
 | [📊 Sequence analysis](analyze.md) | 116 | Everything else a bench scientist asks of a sequence. |
 | [🔗 Pipelines & lab records](pipelines.md) | 14 | Chain tools into reproducible workflows, export records, keep lab notes. |
-| [🖥️ Workbench state](workspace.md) | 9 | Tools that read or write the open project inside the Cadet workbench. Over this stateless endpoint there is no open project, so they matter only to the in-app assistant. |
+| [🖥️ Workbench state](workspace.md) | 9 | Tools that read or write the open project inside the Cadette workbench. Over this stateless endpoint there is no open project, so they matter only to the in-app assistant. |
 
 ## A–Z
 
