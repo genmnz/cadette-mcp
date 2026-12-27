@@ -106,7 +106,7 @@ description. The plugin's are the `keywords` in `plugin.json`.
 
 | Field | Value |
 |---|---|
-| Server URL | `https://cadette.vercel.app/mcp?via=claude-directory` (the `via` tag only labels usage counts; the server answers the same without it. The plugin uses this exact URL too, so someone who installs both sees one set of tools) |
+| Server URL | `https://cadette.by-pm.workers.dev/mcp?via=claude-directory` (the `via` tag only labels usage counts; the server answers the same without it. The plugin uses this exact URL too, so someone who installs both sees one set of tools) |
 | Transport | Streamable HTTP |
 | Authentication | None |
 | Documentation URL | `https://cadette.by-pm.workers.dev/docs/api/mcp` |
@@ -306,7 +306,7 @@ The plugin's name and description come from `plugin/.claude-plugin/plugin.json` 
 `plugin/README.md`.
 
 **Before the listing is live**, anyone can still use the server itself, as a custom connector (§4) or in
-Claude Code with `claude mcp add --transport http cadette https://cadette.vercel.app/mcp`. Once the plugin
+Claude Code with `claude mcp add --transport http cadette https://cadette.by-pm.workers.dev/mcp`. Once the plugin
 is published, it installs from the directory.
 
 ---
@@ -314,7 +314,7 @@ is published, it installs from the directory.
 ## 4. Try it yourself first (Pro)
 
 1. Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors) → **Add custom connector**.
-2. Name `Cadette`, URL `https://cadette.vercel.app/mcp`, authentication **none**. Add, then Connect.
+2. Name `Cadette`, URL `https://cadette.by-pm.workers.dev/mcp`, authentication **none**. Add, then Connect.
 3. In a new chat: *"Find BamHI sites in GGATCCAAAA."* It should call `find_restriction_sites`.
 
 Or use the prefilled **Add Cadette as a connector** link in the README. Remove the custom connector before you install the listed
@@ -350,8 +350,8 @@ reference* → Run workflow. When a domain from [`roadmap.md`](roadmap.md) ships
 
 ### Example: the MCP router
 
-The router is already live. `https://cadette.vercel.app/mcp/discover` lists 7 tools (`find_tools`
-searches the catalogue, `call_tool` runs a match, the rest run workflows and read long answers), and `https://cadette.vercel.app/mcp/<section>` lists
+The router is already live. `https://cadette.by-pm.workers.dev/mcp/discover` lists 7 tools (`find_tools`
+searches the catalogue, `call_tool` runs a match, the rest run workflows and read long answers), and `https://cadette.by-pm.workers.dev/mcp/<section>` lists
 one section, for example `/mcp/cloning`. The full endpoint lists every tool, which costs every chat
 a lot of context.
 

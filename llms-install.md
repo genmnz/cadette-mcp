@@ -2,19 +2,19 @@
 
 Cadette is a **remote** MCP server. There is nothing to download, build or run, and no API key.
 
-1. Add a remote MCP server named `cadette` with the URL `https://cadette.vercel.app/mcp`
+1. Add a remote MCP server named `cadette` with the URL `https://cadette.by-pm.workers.dev/mcp`
    (transport: Streamable HTTP; authentication: none).
 2. For clients configured by JSON, the entry is:
 
    ```json
-   { "mcpServers": { "cadette": { "url": "https://cadette.vercel.app/mcp" } } }
+   { "mcpServers": { "cadette": { "url": "https://cadette.by-pm.workers.dev/mcp" } } }
    ```
 
    A plugin that adds the same server plus a skill on calling it is in [`plugin/`](plugin).
 
-   To hold fewer tools in context, use `https://cadette.vercel.app/mcp/discover` (search with
-   `find_tools`, run with `call_tool`), one section such as `https://cadette.vercel.app/mcp/cloning`, or one
-   domain such as `https://cadette.vercel.app/mcp/qpcr`;
+   To hold fewer tools in context, use `https://cadette.by-pm.workers.dev/mcp/discover` (search with
+   `find_tools`, run with `call_tool`), one section such as `https://cadette.by-pm.workers.dev/mcp/cloning`, or one
+   domain such as `https://cadette.by-pm.workers.dev/mcp/qpcr`;
    see [docs/protocol.md](docs/protocol.md#smaller-listings-mcpdiscover-and-sections).
 
 3. Verify: call `find_restriction_sites` with

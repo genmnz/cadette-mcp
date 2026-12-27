@@ -1,7 +1,7 @@
 {
   "name": "cadette",
   "displayName": "Cadette",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "A free, private research and discovery engine for the life sciences. Claude computes with 450+ tools across 67 domains, most of them validated against their field's reference software, flags what is unusual in your data and tests it with the false discovery rate controlled, and proofreads its answers against each result's conclusion, caveats and method.",
   "author": {
     "name": "Project Melad",

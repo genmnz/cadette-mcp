@@ -4,7 +4,7 @@
 [Report a vulnerability](https://github.com/genmnz/cadette-mcp/security/advisories/new) on this
 repository's Security tab. Say what you found, how to reproduce it, and what it affects.
 
-In scope: the server at `https://cadette.vercel.app`, the site at `https://cadette.by-pm.workers.dev`, and
+In scope: the server and site at `https://cadette.by-pm.workers.dev`, and
 the plugin in this repository. Only the current version is supported. Please do not run load or
 denial-of-service tests against the hosted server.
 

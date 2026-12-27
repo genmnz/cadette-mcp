@@ -83,17 +83,17 @@ arguments and results are never logged. No ads, no data sales, no training on yo
 
 | Setting | Value |
 |---|---|
-| **Server URL** | `https://cadette.vercel.app/mcp` |
+| **Server URL** | `https://cadette.by-pm.workers.dev/mcp` |
 | **Transport** | Streamable HTTP |
 | **Authentication** | None |
 | **Cost** | Free |
 
-**Claude** (claude.ai, Desktop): [**➕ Add Cadette as a connector**](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Cadette&connectorUrl=https%3A%2F%2Fcadette.vercel.app%2Fmcp). The dialog opens prefilled.
+**Claude** (claude.ai, Desktop): [**➕ Add Cadette as a connector**](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Cadette&connectorUrl=https%3A%2F%2Fcadette.by-pm.workers.dev%2Fmcp). The dialog opens prefilled.
 
 **Claude Code**:
 
 ```bash
-claude mcp add --transport http cadette https://cadette.vercel.app/mcp
+claude mcp add --transport http cadette https://cadette.by-pm.workers.dev/mcp
 ```
 
 A **Claude plugin** (the server plus a skill that teaches Claude how to call it) installs in two
@@ -108,22 +108,22 @@ claude plugin install cadette@cadette-by-pm
 **Cursor**, in `~/.cursor/mcp.json`:
 
 ```json
-{ "mcpServers": { "cadette": { "url": "https://cadette.vercel.app/mcp" } } }
+{ "mcpServers": { "cadette": { "url": "https://cadette.by-pm.workers.dev/mcp" } } }
 ```
 
 **VS Code**, in `.vscode/mcp.json`:
 
 ```json
-{ "servers": { "cadette": { "type": "http", "url": "https://cadette.vercel.app/mcp" } } }
+{ "servers": { "cadette": { "type": "http", "url": "https://cadette.by-pm.workers.dev/mcp" } } }
 ```
 
 **Any other MCP client:** add a remote server with the URL above. Field-by-field help for every
 connector dialog is at [cadette.by-pm.workers.dev/docs/api/mcp](https://cadette.by-pm.workers.dev/docs/api/mcp).
 
 **Light on context:** the full endpoint's `tools/list` is <!-- LISTBYTES:START -->2.7 MB<!-- LISTBYTES:END -->
-of JSON, which a client holds for the whole session. `https://cadette.vercel.app/mcp/discover` lists a
+of JSON, which a client holds for the whole session. `https://cadette.by-pm.workers.dev/mcp/discover` lists a
 handful of tools (`find_tools` searches the catalogue, `call_tool` runs a match) in place of all of them. Every domain below has its
-own endpoint too, `https://cadette.vercel.app/mcp/<domain>`, for example `/mcp/qpcr`, `/mcp/crispr` or
+own endpoint too, `https://cadette.by-pm.workers.dev/mcp/<domain>`, for example `/mcp/qpcr`, `/mcp/crispr` or
 `/mcp/novelty-discovery`, and the broad sections have theirs, for example `/mcp/cloning`
 ([all endpoints](docs/protocol.md#smaller-listings-mcpdiscover-and-sections)).
 
@@ -372,7 +372,7 @@ question. Which figure answers which question:
 
 <a id="novelty-discovery"></a>
 <details>
-<summary><b>Novelty discovery</b> · 22 tools · `https://cadette.vercel.app/mcp/novelty-discovery`</summary>
+<summary><b>Novelty discovery</b> · 22 tools · `https://cadette.by-pm.workers.dev/mcp/novelty-discovery`</summary>
 
 _Turn a hunch into a pre-registered test: flag what is unusual (restriction sites a genome avoids, codon-usage outliers, discordant gene trees, assay oligos drifting away from circulating genomes, annotations a predictor contradicts), run falsification programmes with the false discovery rate controlled, rank the next experiment by what it would teach, test a motif against shuffled sequence, and check whether a paper already reported the finding._
 
@@ -405,7 +405,7 @@ _Turn a hunch into a pre-registered test: flag what is unusual (restriction site
 
 <a id="experimental-design"></a>
 <details>
-<summary><b>Experimental design</b> · 6 tools · `https://cadette.vercel.app/mcp/experimental-design`</summary>
+<summary><b>Experimental design</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/experimental-design`</summary>
 
 _Before the experiment: how many samples a t-test, ANOVA, proportion or RNA-seq design needs for the power you want, the effect size a pilot supports, and which candidates are best across competing objectives._
 
@@ -422,7 +422,7 @@ _Before the experiment: how many samples a t-test, ANOVA, proportion or RNA-seq 
 
 <a id="bio-connectors"></a>
 <details>
-<summary><b>Public data & literature</b> · 20 tools · `https://cadette.vercel.app/mcp/bio-connectors`</summary>
+<summary><b>Public data & literature</b> · 20 tools · `https://cadette.by-pm.workers.dev/mcp/bio-connectors`</summary>
 
 _Pull the evidence in: search and fetch records from NCBI, EMBL-EBI, UCSC and UniProt; look up genes, variants, proteins, compounds, trials, ontologies, expression and published single-cell files; search and screen the literature; extract the accessions and values a paper reports, verbatim._
 
@@ -453,7 +453,7 @@ _Pull the evidence in: search and fetch records from NCBI, EMBL-EBI, UCSC and Un
 
 <a id="ebi-remote-services"></a>
 <details>
-<summary><b>BLAST & EMBL-EBI services</b> · 6 tools · `https://cadette.vercel.app/mcp/ebi-remote-services`</summary>
+<summary><b>BLAST & EMBL-EBI services</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/ebi-remote-services`</summary>
 
 _BLAST your sequences or run EMBL-EBI aligners, then turn the hits into a tree or a similarity network; search and cluster your own protein set with no remote service._
 
@@ -487,7 +487,7 @@ _Decide what to do next: whether a target is worth pursuing and on whose evidenc
 
 <a id="phylogenetics"></a>
 <details>
-<summary><b>Phylogenetics</b> · 8 tools · `https://cadette.vercel.app/mcp/phylogenetics`</summary>
+<summary><b>Phylogenetics</b> · 8 tools · `https://cadette.by-pm.workers.dev/mcp/phylogenetics`</summary>
 
 _Build a tree the way a paper does: choose the substitution model, infer maximum-likelihood, Bayesian, distance or parsimony trees with support, test which candidate topologies the data reject, then compare, reroot, annotate and export them._
 
@@ -506,7 +506,7 @@ _Build a tree the way a paper does: choose the substitution model, infer maximum
 
 <a id="selection-dnds"></a>
 <details>
-<summary><b>Selection (dN/dS)</b> · 5 tools · `https://cadette.vercel.app/mcp/selection-dnds`</summary>
+<summary><b>Selection (dN/dS)</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/selection-dnds`</summary>
 
 _Measure selection on coding sequences: pairwise dN/dS, codon site and branch-site models that name the codons under positive selection, the McDonald-Kreitman test within and between species, and πN/πS inside a pooled sample._
 
@@ -522,7 +522,7 @@ _Measure selection on coding sequences: pairwise dN/dS, codon site and branch-si
 
 <a id="repeats-mobile-elements"></a>
 <details>
-<summary><b>Repeats & mobile elements</b> · 1 tools · `https://cadette.vercel.app/mcp/repeats-mobile-elements`</summary>
+<summary><b>Repeats & mobile elements</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/repeats-mobile-elements`</summary>
 
 _Find what a sequence repeats and where a mobile element ends: tandem arrays, inverted repeats and palindromes, direct repeats, transposon ends with their target-site duplication, whether reads show the element present or excised, and telomeric ends._
 
@@ -534,7 +534,7 @@ _Find what a sequence repeats and where a mobile element ends: tandem arrays, in
 
 <a id="genetic-code"></a>
 <details>
-<summary><b>Genetic code inference</b> · 1 tools · `https://cadette.vercel.app/mcp/genetic-code`</summary>
+<summary><b>Genetic code inference</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/genetic-code`</summary>
 
 _Read which genetic code a genome really uses off its own sequence (mitochondria, ciliates, Mycoplasma, metagenomes) before translating, optimising or calling variant effects with the wrong one._
 
@@ -546,7 +546,7 @@ _Read which genetic code a genome really uses off its own sequence (mitochondria
 
 <a id="gene-finding"></a>
 <details>
-<summary><b>Gene finding</b> · 1 tools · `https://cadette.vercel.app/mcp/gene-finding`</summary>
+<summary><b>Gene finding</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/gene-finding`</summary>
 
 _Annotate a raw prokaryotic or viral contig: protein-coding, tRNA, tmRNA and other non-coding RNA genes, ready for every other tool._
 
@@ -558,7 +558,7 @@ _Annotate a raw prokaryotic or viral contig: protein-coding, tRNA, tmRNA and oth
 
 <a id="population-genetics"></a>
 <details>
-<summary><b>Population genetics</b> · 14 tools · `https://cadette.vercel.app/mcp/population-genetics`</summary>
+<summary><b>Population genetics</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/population-genetics`</summary>
 
 _From a VCF and a population map: per-site statistics, linkage disequilibrium, Fst, nucleotide diversity, genotype PCA and ancestry proportions. From long reads: which alleles share a chromosome copy (diploid or polyploid), and which haplotype each read came from._
 
@@ -585,7 +585,7 @@ _From a VCF and a population map: per-site statistics, linkage disequilibrium, F
 
 <a id="plasmid-editor"></a>
 <details>
-<summary><b>Plasmid map</b> · 1 tools · `https://cadette.vercel.app/mcp/plasmid-editor`</summary>
+<summary><b>Plasmid map</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/plasmid-editor`</summary>
 
 _See how often each enzyme cuts the map you are editing, to pick single and double cutters at a glance._
 
@@ -597,7 +597,7 @@ _See how often each enzyme cuts the map you are editing, to pick single and doub
 
 <a id="digest-gel"></a>
 <details>
-<summary><b>Digests & gels</b> · 9 tools · `https://cadette.vercel.app/mcp/digest-gel`</summary>
+<summary><b>Digests & gels</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/digest-gel`</summary>
 
 _Plan the diagnostic digest: sites (with star activity and methylation blocking), NEB buffer and temperature, the fragments, and a virtual gel lane or a whole plate before you pour one. Afterwards, size the bands on the gel photograph and see which predicted fragment each one is._
 
@@ -617,7 +617,7 @@ _Plan the diagnostic digest: sites (with star activity and methylation blocking)
 
 <a id="ligation"></a>
 <details>
-<summary><b>Ligation</b> · 2 tools · `https://cadette.vercel.app/mcp/ligation`</summary>
+<summary><b>Ligation</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/ligation`</summary>
 
 _Simulate a ligation or a one-pot restriction–ligation and see which products the ends allow._
 
@@ -630,7 +630,7 @@ _Simulate a ligation or a one-pot restriction–ligation and see which products 
 
 <a id="gibson"></a>
 <details>
-<summary><b>Gibson & LIC</b> · 6 tools · `https://cadette.vercel.app/mcp/gibson`</summary>
+<summary><b>Gibson & LIC</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/gibson`</summary>
 
 _Plan Gibson, multi-insert and ligation-independent cloning: primers with Tm-matched overlaps, the assembled product, and combinatorial libraries member by member._
 
@@ -647,7 +647,7 @@ _Plan Gibson, multi-insert and ligation-independent cloning: primers with Tm-mat
 
 <a id="golden-gate"></a>
 <details>
-<summary><b>Golden Gate & MoClo</b> · 8 tools · `https://cadette.vercel.app/mcp/golden-gate`</summary>
+<summary><b>Golden Gate & MoClo</b> · 8 tools · `https://cadette.by-pm.workers.dev/mcp/golden-gate`</summary>
 
 _Golden Gate end to end: domesticate internal sites, add fusion-site primers, choose high-fidelity overhang sets or split points, check the parts, simulate the assembly and report it._
 
@@ -666,7 +666,7 @@ _Golden Gate end to end: domesticate internal sites, add fusion-site primers, ch
 
 <a id="recombination"></a>
 <details>
-<summary><b>Recombination</b> · 1 tools · `https://cadette.vercel.app/mcp/recombination`</summary>
+<summary><b>Recombination</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/recombination`</summary>
 
 _Gateway BP/LR, Cre/loxP, integrases and homology arms: the product before the reaction is set up._
 
@@ -678,7 +678,7 @@ _Gateway BP/LR, Cre/loxP, integrases and homology arms: the product before the r
 
 <a id="assembly-plan"></a>
 <details>
-<summary><b>Assembly plans</b> · 1 tools · `https://cadette.vercel.app/mcp/assembly-plan`</summary>
+<summary><b>Assembly plans</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/assembly-plan`</summary>
 
 _Simulate a multi-level assembly plan, each level's products becoming the next level's parts._
 
@@ -690,7 +690,7 @@ _Simulate a multi-level assembly plan, each level's products becoming the next l
 
 <a id="auto-annotate"></a>
 <details>
-<summary><b>Annotation</b> · 4 tools · `https://cadette.vercel.app/mcp/auto-annotate`</summary>
+<summary><b>Annotation</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/auto-annotate`</summary>
 
 _Find the known parts a sequence carries (origins, markers, tags, lox and att sites), the iGEM part that matches it exactly, its insertion sequences, and the motifs a set of sequences shares._
 
@@ -705,7 +705,7 @@ _Find the known parts a sequence carries (origins, markers, tags, lox and att si
 
 <a id="file-format-compatibility"></a>
 <details>
-<summary><b>Feature files</b> · 1 tools · `https://cadette.vercel.app/mcp/file-format-compatibility`</summary>
+<summary><b>Feature files</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/file-format-compatibility`</summary>
 
 _Lay a GTF's features onto a record and see which ones do not fit._
 
@@ -717,7 +717,7 @@ _Lay a GTF's features onto a record and see which ones do not fit._
 
 <a id="provenance"></a>
 <details>
-<summary><b>Construct provenance</b> · 4 tools · `https://cadette.vercel.app/mcp/provenance`</summary>
+<summary><b>Construct provenance</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/provenance`</summary>
 
 _Recover what a construct was built from, compare two builds step by step, and write the build as a numbered bench protocol._
 
@@ -732,7 +732,7 @@ _Recover what a construct was built from, compare two builds step by step, and w
 
 <a id="interoperability"></a>
 <details>
-<summary><b>Submission & export</b> · 4 tools · `https://cadette.vercel.app/mcp/interoperability`</summary>
+<summary><b>Submission & export</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/interoperability`</summary>
 
 _Get a record out the door: NCBI GenBank and ENA submission sets, an Addgene deposit sheet, a publication-ready map._
 
@@ -749,7 +749,7 @@ _Get a record out the door: NCBI GenBank and ENA submission sets, an Addgene dep
 
 <a id="primer-designer"></a>
 <details>
-<summary><b>Primer design</b> · 14 tools · `https://cadette.vercel.app/mcp/primer-designer`</summary>
+<summary><b>Primer design</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/primer-designer`</summary>
 
 _Primers for every kind of PCR (standard, sequencing, bisulfite, degenerate and CODEHOP, LAMP), checked for structure, SNPs under the 3' end and specificity, screened as a set against several templates, and laid out as a plate order or an oligo-pool file._
 
@@ -774,7 +774,7 @@ _Primers for every kind of PCR (standard, sequencing, bisulfite, degenerate and 
 
 <a id="pcr"></a>
 <details>
-<summary><b>PCR simulation</b> · 5 tools · `https://cadette.vercel.app/mcp/pcr`</summary>
+<summary><b>PCR simulation</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/pcr`</summary>
 
 _Run the PCR on paper: product, RT-PCR, fusion and multiplex PCR, and the thermocycler program to run it._
 
@@ -790,7 +790,7 @@ _Run the PCR on paper: product, RT-PCR, fusion and multiplex PCR, and the thermo
 
 <a id="tm-conditions"></a>
 <details>
-<summary><b>Melting temperature</b> · 2 tools · `https://cadette.vercel.app/mcp/tm-conditions`</summary>
+<summary><b>Melting temperature</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/tm-conditions`</summary>
 
 _An oligo's Tm in your buffer, step by step, and a molecule's full melt profile with its HRM peaks._
 
@@ -803,7 +803,7 @@ _An oligo's Tm in your buffer, step by step, and a molecule's full melt profile 
 
 <a id="qpcr"></a>
 <details>
-<summary><b>qPCR & digital PCR</b> · 20 tools · `https://cadette.vercel.app/mcp/qpcr`</summary>
+<summary><b>qPCR & digital PCR</b> · 20 tools · `https://cadette.by-pm.workers.dev/mcp/qpcr`</summary>
 
 _From assay design to the figure: TaqMan and Scorpion checks, the standard to order and its dilutions, Cq calling, ΔΔCq with propagated uncertainty, several reference genes across several plates, detection and quantification limits, melt curves, RDML and EDS runs, ddPCR droplet gating and a MIQE checklist._
 
@@ -834,7 +834,7 @@ _From assay design to the figure: TaqMan and Scorpion checks, the standard to or
 
 <a id="fragment-analysis"></a>
 <details>
-<summary><b>Fragment analysis</b> · 1 tools · `https://cadette.vercel.app/mcp/fragment-analysis`</summary>
+<summary><b>Fragment analysis</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/fragment-analysis`</summary>
 
 _Size each peak of a capillary fragment run against its own size standard._
 
@@ -848,7 +848,7 @@ _Size each peak of a capillary fragment run against its own size standard._
 
 <a id="crispr"></a>
 <details>
-<summary><b>CRISPR</b> · 14 tools · `https://cadette.vercel.app/mcp/crispr`</summary>
+<summary><b>CRISPR</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/crispr`</summary>
 
 _Design and score guides (DeepHF, DeepSpCas9, Rule Set 3), survey off-targets, fold the guide, plan pooled libraries, analyse screens, quantify edits from traces with TIDE-style decomposition, and find which phages a genome's own CRISPR spacers target._
 
@@ -873,7 +873,7 @@ _Design and score guides (DeepHF, DeepSpCas9, Rule Set 3), survey off-targets, f
 
 <a id="mutagenesis"></a>
 <details>
-<summary><b>Mutagenesis</b> · 6 tools · `https://cadette.vercel.app/mcp/mutagenesis`</summary>
+<summary><b>Mutagenesis</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/mutagenesis`</summary>
 
 _Primers for point, multi-site, indel, codon-tiling and saturation mutagenesis, and the predicted effect of the change._
 
@@ -890,7 +890,7 @@ _Primers for point, multi-site, indel, codon-tiling and saturation mutagenesis, 
 
 <a id="deep-mutational-scanning"></a>
 <details>
-<summary><b>Deep mutational scanning</b> · 4 tools · `https://cadette.vercel.app/mcp/deep-mutational-scanning`</summary>
+<summary><b>Deep mutational scanning</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/deep-mutational-scanning`</summary>
 
 _Score every variant of a mutational scan from its counts, combine the replicates with honest errors, map which positions tolerate change, and check that the library you screened is the one you designed._
 
@@ -907,7 +907,7 @@ _Score every variant of a mutational scan from its counts, combine the replicate
 
 <a id="optimize"></a>
 <details>
-<summary><b>Sequence optimisation</b> · 9 tools · `https://cadette.vercel.app/mcp/optimize`</summary>
+<summary><b>Sequence optimisation</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/optimize`</summary>
 
 _Make a gene synthesizable and expressible: optimise under constraints, scrub restriction sites and cryptic splice sites, check every invariant still holds, and plan the gene-fragment order._
 
@@ -927,7 +927,7 @@ _Make a gene synthesizable and expressible: optimise under constraints, scrub re
 
 <a id="codon-usage"></a>
 <details>
-<summary><b>Codon usage</b> · 6 tools · `https://cadette.vercel.app/mcp/codon-usage`</summary>
+<summary><b>Codon usage</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/codon-usage`</summary>
 
 _Score CAI and rare codons against a host, match a gene to a genome's tRNA pool (tAI), compare codon usage, and fetch or build a codon table from your own CDSs._
 
@@ -944,7 +944,7 @@ _Score CAI and rare codons against a host, match a gene to a genome's tRNA pool 
 
 <a id="back-translate"></a>
 <details>
-<summary><b>Back-translation</b> · 1 tools · `https://cadette.vercel.app/mcp/back-translate`</summary>
+<summary><b>Back-translation</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/back-translate`</summary>
 
 _Turn a protein into DNA for a chosen host._
 
@@ -956,7 +956,7 @@ _Turn a protein into DNA for a chosen host._
 
 <a id="rbs-operon"></a>
 <details>
-<summary><b>RBS & operons</b> · 4 tools · `https://cadette.vercel.app/mcp/rbs-operon`</summary>
+<summary><b>RBS & operons</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/rbs-operon`</summary>
 
 _Score the RBS in front of a start codon, design a 5'UTR for a target strength, lay out an operon, and find G-quadruplexes in a promoter or UTR._
 
@@ -971,7 +971,7 @@ _Score the RBS in front of a start codon, design a 5'UTR for a target strength, 
 
 <a id="circuits"></a>
 <details>
-<summary><b>Genetic circuits</b> · 2 tools · `https://cadette.vercel.app/mcp/circuits`</summary>
+<summary><b>Genetic circuits</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/circuits`</summary>
 
 _Compile a logic function (named gate, truth table or Verilog) into characterised repressor gates with predicted dynamics, and fit a gate's response from your own measurements._
 
@@ -984,7 +984,7 @@ _Compile a logic function (named gate, truth table or Verilog) into characterise
 
 <a id="dna-origami"></a>
 <details>
-<summary><b>DNA origami & nanotech</b> · 7 tools · `https://cadette.vercel.app/mcp/dna-origami`</summary>
+<summary><b>DNA origami & nanotech</b> · 7 tools · `https://cadette.by-pm.workers.dev/mcp/dna-origami`</summary>
 
 _Route scaffolds and staples for rectangles and wireframes, export to oxDNA and simulate, and model strand equilibria and strand-displacement networks._
 
@@ -1002,7 +1002,7 @@ _Route scaffolds and staples for rectangles and wireframes, export to oxDNA and 
 
 <a id="barcode-design"></a>
 <details>
-<summary><b>Barcodes & indexes</b> · 9 tools · `https://cadette.vercel.app/mcp/barcode-design`</summary>
+<summary><b>Barcodes & indexes</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/barcode-design`</summary>
 
 _Design index sets with guaranteed error correction, check color balance, hopping risk and whether the demultiplexer will accept your mismatch setting, demultiplex reads, and export the order sheet or SampleSheet._
 
@@ -1022,7 +1022,7 @@ _Design index sets with guaranteed error correction, check color balance, hoppin
 
 <a id="ish-probes"></a>
 <details>
-<summary><b>In-situ probes</b> · 5 tools · `https://cadette.vercel.app/mcp/ish-probes`</summary>
+<summary><b>In-situ probes</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/ish-probes`</summary>
 
 _Probe sets for FISH, HCR v3.0, padlock, MERFISH and Xenium panels, screened for off-target binding._
 
@@ -1040,7 +1040,7 @@ _Probe sets for FISH, HCR v3.0, padlock, MERFISH and Xenium panels, screened for
 
 <a id="chromatogram"></a>
 <details>
-<summary><b>Sanger traces</b> · 14 tools · `https://cadette.vercel.app/mcp/chromatogram`</summary>
+<summary><b>Sanger traces</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/chromatogram`</summary>
 
 _Read the chromatogram: trim, re-call bases and mixed bases, build a contig or consensus, find indels, and measure base editing._
 
@@ -1065,7 +1065,7 @@ _Read the chromatogram: trim, re-call bases and mixed bases, build a contig or c
 
 <a id="splicecraft"></a>
 <details>
-<summary><b>Clone verification</b> · 6 tools · `https://cadette.vercel.app/mcp/splicecraft`</summary>
+<summary><b>Clone verification</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/splicecraft`</summary>
 
 _Verify a clone against its design read by read, tell a bad clone from a bad run, and classify the parts of a Golden Gate grammar._
 
@@ -1082,7 +1082,7 @@ _Verify a clone against its design read by read, tell a bad clone from a bad run
 
 <a id="msa-and-sanger-compare"></a>
 <details>
-<summary><b>Alignment</b> · 9 tools · `https://cadette.vercel.app/mcp/msa-and-sanger-compare`</summary>
+<summary><b>Alignment</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/msa-and-sanger-compare`</summary>
 
 _Pairwise and multiple alignment, reads against a reference, redundancy and PCA of an alignment, profile HMMs built and searched, and whether an RNA alignment's covariation supports its structure._
 
@@ -1102,7 +1102,7 @@ _Pairwise and multiple alignment, reads against a reference, redundancy and PCA 
 
 <a id="read-mapping"></a>
 <details>
-<summary><b>Read mapping</b> · 3 tools · `https://cadette.vercel.app/mcp/read-mapping`</summary>
+<summary><b>Read mapping</b> · 3 tools · `https://cadette.by-pm.workers.dev/mcp/read-mapping`</summary>
 
 _Trim reads, map them to a reference, or assemble them with no reference._
 
@@ -1116,7 +1116,7 @@ _Trim reads, map them to a reference, or assemble them with no reference._
 
 <a id="alignment-bam"></a>
 <details>
-<summary><b>BAM & SAM</b> · 2 tools · `https://cadette.vercel.app/mcp/alignment-bam`</summary>
+<summary><b>BAM & SAM</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/alignment-bam`</summary>
 
 _Open a window of a BAM or SAM: reads, depth, pairing, and how well they agree with the reference._
 
@@ -1129,7 +1129,7 @@ _Open a window of a BAM or SAM: reads, depth, pairing, and how well they agree w
 
 <a id="contamination-screen"></a>
 <details>
-<summary><b>Contamination screen</b> · 2 tools · `https://cadette.vercel.app/mcp/contamination-screen`</summary>
+<summary><b>Contamination screen</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/contamination-screen`</summary>
 
 _Screen for vector, adapter and primer contamination against UniVec, and mask what a search should not seed on._
 
@@ -1142,7 +1142,7 @@ _Screen for vector, adapter and primer contamination against UniVec, and mask wh
 
 <a id="base-modification"></a>
 <details>
-<summary><b>Methylation & base modification</b> · 6 tools · `https://cadette.vercel.app/mcp/base-modification`</summary>
+<summary><b>Methylation & base modification</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/base-modification`</summary>
 
 _Methylation from every kind of read: nanopore and PacBio MM/ML tags by strand and haplotype, bisulfite and EM-seq with read-position bias checks, PacBio kinetics (m6A, m4C, 5mC), per-molecule patterns, and the motifs a genome's methyltransferases mark._
 
@@ -1159,7 +1159,7 @@ _Methylation from every kind of read: nanopore and PacBio MM/ML tags by strand a
 
 <a id="dotplot"></a>
 <details>
-<summary><b>Dot plots</b> · 2 tools · `https://cadette.vercel.app/mcp/dotplot`</summary>
+<summary><b>Dot plots</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/dotplot`</summary>
 
 _Compare two sequences, or many, at a glance for repeats, inversions and rearrangements._
 
@@ -1172,7 +1172,7 @@ _Compare two sequences, or many, at a glance for repeats, inversions and rearran
 
 <a id="sequence-properties"></a>
 <details>
-<summary><b>Sequence properties</b> · 1 tools · `https://cadette.vercel.app/mcp/sequence-properties`</summary>
+<summary><b>Sequence properties</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/sequence-properties`</summary>
 
 _Molecular weight under the record's own topology, GC and AT, and the per-symbol census._
 
@@ -1184,7 +1184,7 @@ _Molecular weight under the record's own topology, GC and AT, and the per-symbol
 
 <a id="cgmlst"></a>
 <details>
-<summary><b>cgMLST typing</b> · 5 tools · `https://cadette.vercel.app/mcp/cgmlst`</summary>
+<summary><b>cgMLST typing</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/cgmlst`</summary>
 
 _Type a strain for outbreak work: find or fetch a published scheme, or build one from your own genomes, call each strain's core-genome alleles, and count the loci that separate one strain from another._
 
@@ -1202,7 +1202,7 @@ _Type a strain for outbreak work: find or fetch a published scheme, or build one
 
 <a id="vcf"></a>
 <details>
-<summary><b>Variants</b> · 5 tools · `https://cadette.vercel.app/mcp/vcf`</summary>
+<summary><b>Variants</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/vcf`</summary>
 
 _Read a VCF, summarise it, predict each variant's consequence, sort which calls still need Sanger confirmation, and apply a call to the sequence._
 
@@ -1218,7 +1218,7 @@ _Read a VCF, summarise it, predict each variant's consequence, sort which calls 
 
 <a id="cytogenomics-array"></a>
 <details>
-<summary><b>Copy number</b> · 11 tools · `https://cadette.vercel.app/mcp/cytogenomics-array`</summary>
+<summary><b>Copy number</b> · 11 tools · `https://cadette.by-pm.workers.dev/mcp/cytogenomics-array`</summary>
 
 _Segment copy number, call gains and losses, LOH, mosaicism and somatic changes, split alleles, and annotate and browse the regions._
 
@@ -1240,7 +1240,7 @@ _Segment copy number, call gains and losses, LOH, mosaicism and somatic changes,
 
 <a id="rnaseq-de"></a>
 <details>
-<summary><b>RNA-seq & enrichment</b> · 6 tools · `https://cadette.vercel.app/mcp/rnaseq-de`</summary>
+<summary><b>RNA-seq & enrichment</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/rnaseq-de`</summary>
 
 _Differential expression, then over-representation, GSEA and CAMERA on gene sets you can resolve by name, and the reference genes to use when you validate by qPCR._
 
@@ -1257,7 +1257,7 @@ _Differential expression, then over-representation, GSEA and CAMERA on gene sets
 
 <a id="splice-junctions"></a>
 <details>
-<summary><b>Splice junctions</b> · 2 tools · `https://cadette.vercel.app/mcp/splice-junctions`</summary>
+<summary><b>Splice junctions</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/splice-junctions`</summary>
 
 _Which introns RNA reads splice out, which compete, and which clusters change between groups._
 
@@ -1270,7 +1270,7 @@ _Which introns RNA reads splice out, which compete, and which clusters change be
 
 <a id="rna-editing"></a>
 <details>
-<summary><b>RNA editing</b> · 1 tools · `https://cadette.vercel.app/mcp/rna-editing`</summary>
+<summary><b>RNA editing</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/rna-editing`</summary>
 
 _Positions where the RNA reads differently from the genome, and what each change does to the protein._
 
@@ -1282,7 +1282,7 @@ _Positions where the RNA reads differently from the genome, and what each change
 
 <a id="ribosome-profiling"></a>
 <details>
-<summary><b>Ribosome profiling</b> · 4 tools · `https://cadette.vercel.app/mcp/ribosome-profiling`</summary>
+<summary><b>Ribosome profiling</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/ribosome-profiling`</summary>
 
 _P-site offsets, 3-nt periodicity, the ORFs a transcript actually translates, frameshifts, stop-codon read-through and short ORFs, regular read-end patterns, and the ping-pong signature of small RNAs._
 
@@ -1297,7 +1297,7 @@ _P-site offsets, 3-nt periodicity, the ORFs a transcript actually translates, fr
 
 <a id="single-cell"></a>
 <details>
-<summary><b>Single cell</b> · 2 tools · `https://cadette.vercel.app/mcp/single-cell`</summary>
+<summary><b>Single cell</b> · 2 tools · `https://cadette.by-pm.workers.dev/mcp/single-cell`</summary>
 
 _From a count matrix (your own, or a published study found in CELLxGENE or GEO) to quality filters, clusters, a UMAP, the genes that mark each cluster and a suggested cell type._
 
@@ -1312,7 +1312,7 @@ _From a count matrix (your own, or a published study found in CELLxGENE or GEO) 
 
 <a id="protein-analysis"></a>
 <details>
-<summary><b>Protein properties</b> · 6 tools · `https://cadette.vercel.app/mcp/protein-analysis`</summary>
+<summary><b>Protein properties</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/protein-analysis`</summary>
 
 _Mass, pI, charge and hydropathy profiles, signal peptides, transmembrane topology and disorder._
 
@@ -1329,7 +1329,7 @@ _Mass, pI, charge and hydropathy profiles, signal peptides, transmembrane topolo
 
 <a id="protein-domains"></a>
 <details>
-<summary><b>Domains & motifs</b> · 9 tools · `https://cadette.vercel.app/mcp/protein-domains`</summary>
+<summary><b>Domains & motifs</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/protein-domains`</summary>
 
 _Domains by CDD, SMART, Pfam-style HMMs and DELTA-BLAST, short linear motifs, membrane profile and annotated residue sites._
 
@@ -1349,7 +1349,7 @@ _Domains by CDD, SMART, Pfam-style HMMs and DELTA-BLAST, short linear motifs, me
 
 <a id="protein-families"></a>
 <details>
-<summary><b>Protein families</b> · 3 tools · `https://cadette.vercel.app/mcp/protein-families`</summary>
+<summary><b>Protein families</b> · 3 tools · `https://cadette.by-pm.workers.dev/mcp/protein-families`</summary>
 
 _Fetch a protein set, search it for homologues of your query, and cluster it into families at an identity and coverage you choose, with a representative for each._
 
@@ -1363,7 +1363,7 @@ _Fetch a protein set, search it for homologues of your query, and cluster it int
 
 <a id="protease-digest"></a>
 <details>
-<summary><b>Protease digest</b> · 1 tools · `https://cadette.vercel.app/mcp/protease-digest`</summary>
+<summary><b>Protease digest</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/protease-digest`</summary>
 
 _Which peptides an enzyme (trypsin and dozens more) leaves, with masses and coverage._
 
@@ -1375,7 +1375,7 @@ _Which peptides an enzyme (trypsin and dozens more) leaves, with masses and cove
 
 <a id="proteomics"></a>
 <details>
-<summary><b>Proteomics</b> · 13 tools · `https://cadette.vercel.app/mcp/proteomics`</summary>
+<summary><b>Proteomics</b> · 13 tools · `https://cadette.by-pm.workers.dev/mcp/proteomics`</summary>
 
 _Peptide and fragment masses, isotope envelopes, a database search of a whole run with trusted matches at a stated false discovery rate, TMT-style reporter quantification, protein inference (including Bayesian), and peptides placed back on the gene they came from._
 
@@ -1399,7 +1399,7 @@ _Peptide and fragment masses, isotope envelopes, a database search of a whole ru
 
 <a id="metabolomics"></a>
 <details>
-<summary><b>Metabolomics</b> · 7 tools · `https://cadette.vercel.app/mcp/metabolomics`</summary>
+<summary><b>Metabolomics</b> · 7 tools · `https://cadette.by-pm.workers.dev/mcp/metabolomics`</summary>
 
 _Untargeted LC-MS from raw runs to meaning: detect and align the ions, remove instrument drift, test which differ between groups, name candidates by accurate mass and MS/MS spectrum, link related molecules, and see which pathways changed._
 
@@ -1417,7 +1417,7 @@ _Untargeted LC-MS from raw runs to meaning: detect and align the ions, remove in
 
 <a id="antibody"></a>
 <details>
-<summary><b>Antibodies</b> · 9 tools · `https://cadette.vercel.app/mcp/antibody`</summary>
+<summary><b>Antibodies</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/antibody`</summary>
 
 _Number and type a chain, find CDR canonical classes and liabilities, humanise or graft CDRs, compare antibodies and read position frequencies._
 
@@ -1437,7 +1437,7 @@ _Number and type a chain, find CDR canonical classes and liabilities, humanise o
 
 <a id="structure-comparison"></a>
 <details>
-<summary><b>Structure comparison</b> · 5 tools · `https://cadette.vercel.app/mcp/structure-comparison`</summary>
+<summary><b>Structure comparison</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/structure-comparison`</summary>
 
 _Do two chains or complexes share a fold (TM-score), what core a whole family shares, whether a model complex docks like the native one (CAPRI), which known structures share a chain's fold, and where chosen residues sit in it._
 
@@ -1468,7 +1468,7 @@ _Read a PDB or mmCIF file, and see which antibody residues touch which antigen r
 
 <a id="cheminformatics"></a>
 <details>
-<summary><b>Cheminformatics</b> · 18 tools · `https://cadette.vercel.app/mcp/cheminformatics`</summary>
+<summary><b>Cheminformatics</b> · 18 tools · `https://cadette.by-pm.workers.dev/mcp/cheminformatics`</summary>
 
 _Assess, compare and cluster molecules; tautomers, protonation states and conformers; scaffolds, R-groups, matched pairs and activity cliffs; reactions with atom maps; library search and chemical-space maps._
 
@@ -1499,7 +1499,7 @@ _Assess, compare and cluster molecules; tautomers, protonation states and confor
 
 <a id="flow-cytometry"></a>
 <details>
-<summary><b>Flow & mass cytometry</b> · 32 tools · `https://cadette.vercel.app/mcp/flow-cytometry`</summary>
+<summary><b>Flow & mass cytometry</b> · 32 tools · `https://cadette.by-pm.workers.dev/mcp/flow-cytometry`</summary>
 
 _From FCS to answer: QC, compensation and spectral unmixing (autofluorescence included), auto-gating, FlowSOM and SPADE clustering, batch normalisation, CyTOF bead normalisation and debarcoding, cell cycle, proliferation and differential abundance._
 
@@ -1542,7 +1542,7 @@ _From FCS to answer: QC, compensation and spectral unmixing (autofluorescence in
 
 <a id="bench"></a>
 <details>
-<summary><b>Bench calculations</b> · 5 tools · `https://cadette.vercel.app/mcp/bench`</summary>
+<summary><b>Bench calculations</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/bench`</summary>
 
 _Dilutions, serial dilutions, mass to moles and copies, master mixes, and buffers with their pH at your temperature._
 
@@ -1558,7 +1558,7 @@ _Dilutions, serial dilutions, mass to moles and copies, master mixes, and buffer
 
 <a id="curve-fitting"></a>
 <details>
-<summary><b>Curve fitting</b> · 5 tools · `https://cadette.vercel.app/mcp/curve-fitting`</summary>
+<summary><b>Curve fitting</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/curve-fitting`</summary>
 
 _Turn plate-reader numbers into the constant you report, with its confidence interval: IC50 and EC50, Vmax, Km and the inhibition mechanism, growth rate and lag, ELISA concentrations off a standard curve that passes or fails, and a protein's melting shift with a ligand._
 
@@ -1574,7 +1574,7 @@ _Turn plate-reader numbers into the constant you report, with its confidence int
 
 <a id="microscopy"></a>
 <details>
-<summary><b>Microscopy</b> · 5 tools · `https://cadette.vercel.app/mcp/microscopy`</summary>
+<summary><b>Microscopy</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/microscopy`</summary>
 
 _Measure the image instead of describing it: count nuclei and cells, size and brightness of each, nucleus-to-cytoplasm ratio, spots and stain overlap, image against image, in 3-D stacks, and cell tracks, speeds and divisions in a movie._
 
