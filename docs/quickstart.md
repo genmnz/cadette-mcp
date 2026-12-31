@@ -3,7 +3,7 @@
 For a scientist at a bench, not a developer. There is nothing to install, no account and no key:
 you point your assistant at one URL, then ask for things in your own words.
 
-Every output on this page is a real reply from `https://cadette.vercel.app/mcp`, pasted
+Every output on this page is a real reply from `https://cadette.by-pm.workers.dev/mcp`, pasted
 unedited, with the exact call that produced it, so you can reproduce any of them yourself.
 
 ## Contents
@@ -22,14 +22,14 @@ In Claude Desktop, Claude Code, ChatGPT, Cursor or any other MCP client, add a r
 | | |
 |---|---|
 | Name | `cadette` |
-| URL | `https://cadette.vercel.app/mcp` |
+| URL | `https://cadette.by-pm.workers.dev/mcp` |
 | Transport | Streamable HTTP |
 | Authentication | none |
 
 For clients configured by file, that is one line:
 
 ```json
-{ "mcpServers": { "cadette": { "url": "https://cadette.vercel.app/mcp" } } }
+{ "mcpServers": { "cadette": { "url": "https://cadette.by-pm.workers.dev/mcp" } } }
 ```
 
 Then check it answers, by asking for something you can verify by eye: *"find the BamHI sites in
@@ -38,8 +38,8 @@ visible, the server was not added and your assistant is guessing, which is the w
 here to stop.
 
 If the whole catalogue is more than your client wants to hold at once, connect
-`https://cadette.vercel.app/mcp/discover` instead: a handful of tools, a search and a runner among them,
-reaching all of the rest. One field only, say qPCR, is `https://cadette.vercel.app/mcp/qpcr`. See
+`https://cadette.by-pm.workers.dev/mcp/discover` instead: a handful of tools, a search and a runner among them,
+reaching all of the rest. One field only, say qPCR, is `https://cadette.by-pm.workers.dev/mcp/qpcr`. See
 [protocol.md](protocol.md#smaller-listings-mcpdiscover-and-sections).
 
 ## 1. Will these four enzymes open my plasmid cleanly?
@@ -158,7 +158,7 @@ and `relative_curve` fits your real dilution series instead of assuming an effic
 The three calls above, verbatim. Each returns an event stream, so the reply is the `data:` line.
 
 ```bash
-call() { curl -sS -X POST "https://cadette.vercel.app/mcp$1" \
+call() { curl -sS -X POST "https://cadette.by-pm.workers.dev/mcp$1" \
   -H 'content-type: application/json' \
   -H 'accept: application/json, text/event-stream' \
   --data-binary "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",

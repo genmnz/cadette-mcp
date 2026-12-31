@@ -12,7 +12,7 @@ on:
 
 env:
   NAME: io.github.genmnz/cadette
-  ENDPOINT: https://cadette.vercel.app/mcp
+  ENDPOINT: https://cadette.by-pm.workers.dev/mcp
 
 jobs:
   # Does a workflow still give the right answer when one tool's output is fed into the next? Every

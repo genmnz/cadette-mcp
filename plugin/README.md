@@ -156,15 +156,15 @@ call again and says which answers reproduced.
 
 ## What this plugin contains
 
-- The Cadette MCP server: `https://cadette.vercel.app/mcp` (Streamable HTTP, no authentication)
+- The Cadette MCP server: `https://cadette.by-pm.workers.dev/mcp` (Streamable HTTP, no authentication)
 - A skill that teaches Claude to name the molecule each tool works on, find the right tool, use the
   discovery tools, and report results with their conclusion, caveats and method
 
 ## Only need one field?
 
 The plugin connects the full server. To give Claude one field's tools instead, point the connector at
-that domain's endpoint, for example `https://cadette.vercel.app/mcp/novelty-discovery`,
-`https://cadette.vercel.app/mcp/qpcr` or `https://cadette.vercel.app/mcp/crispr`.
+that domain's endpoint, for example `https://cadette.by-pm.workers.dev/mcp/novelty-discovery`,
+`https://cadette.by-pm.workers.dev/mcp/qpcr` or `https://cadette.by-pm.workers.dev/mcp/crispr`.
 
 The MIT licence in this folder covers the plugin itself — this manifest and skill. The engine behind
 the URL is proprietary software by Project Melad, offered as the hosted service above.

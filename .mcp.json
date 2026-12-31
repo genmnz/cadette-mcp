@@ -2,7 +2,7 @@
   "mcpServers": {
     "cadette": {
       "type": "http",
-      "url": "https://cadette.vercel.app/mcp"
+      "url": "https://cadette.by-pm.workers.dev/mcp"
     }
   }
 }

@@ -1,7 +1,7 @@
 # The nine domains opened on 2026-12-18
 
 Opened on 2026-12-18; updated 2026-12-25. **All nine are now served by
-`https://cadette.vercel.app/mcp`**, each with its own endpoint (`/mcp/<domain>`) and its tools in the
+`https://cadette.by-pm.workers.dev/mcp`**, each with its own endpoint (`/mcp/<domain>`) and its tools in the
 [tool reference](tools/README.md). This page says what each answers and why it was chosen.
 
 ## Why these nine

@@ -30,7 +30,7 @@ import sys
 import tempfile
 import time
 
-ENDPOINT = os.environ.get("CADETTE_ENDPOINT", "https://cadette.vercel.app/mcp")
+ENDPOINT = os.environ.get("CADETTE_ENDPOINT", "https://cadette.by-pm.workers.dev/mcp")
 
 # A plasmid every molecular biologist can check by eye, fetched from NCBI rather than from Cadette,
 # so no step of this file takes its input from the thing under test.

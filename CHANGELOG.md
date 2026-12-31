@@ -8,6 +8,14 @@ The hosted tools update on their own, without a plugin release. The [tool refere
 is regenerated from the live server every day, and its
 [history](https://github.com/genmnz/cadette-mcp/commits/main/docs/tools) shows which tools changed and when.
 
+## [4.0.0] - Unreleased
+
+### Changed
+
+- **The server moved to `https://cadette.by-pm.workers.dev/mcp`.** Enter the new address if you added
+  Cadette by hand. If you installed the plugin, update it. The `vercel.app` addresses no longer run the
+  tools.
+
 ## [3.0.0] - 2026-12-25
 
 ### Changed

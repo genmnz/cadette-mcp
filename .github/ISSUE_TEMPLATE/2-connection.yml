@@ -14,7 +14,7 @@ body:
     id: url
     attributes:
       label: Server URL you entered
-      placeholder: https://cadette.vercel.app/mcp
+      placeholder: https://cadette.by-pm.workers.dev/mcp
     validations:
       required: true
   - type: textarea
