@@ -2,7 +2,7 @@
 
 _Variant calls, copy-number segmentation, LOH and mosaicism, genome regions._
 
-28 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+29 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -33,6 +33,7 @@ _Variant calls, copy-number segmentation, LOH and mosaicism, genome regions._
 | [`read_variant_calls`](#read_variant_calls) | Which records of this VCF or BCF match this query? |
 | [`score_variant_effect`](#score_variant_effect) | How much less (or more) likely does ESM-2 find each substitution than the wild-type residue? |
 | [`score_variant_scan`](#score_variant_scan) | What does each variant in this library do, and how sure is that number? |
+| [`shortlist_cohort_variants`](#shortlist_cohort_variants) | Which calls in this cohort are worth bench time, what does each one rest on, and what experiment would settle it? |
 | [`triage_variant_confirmation`](#triage_variant_confirmation) | Which of these calls does the published quality policy clear, which need Sanger, and which need a copy-number method instead? |
 | [`variant_call_summary`](#variant_call_summary) | What does bcftools stats say about this call set? |
 | [`variant_consequences`](#variant_consequences) | What does each call in this VCF do to the transcripts of its reference? |
@@ -1665,6 +1666,94 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "name": "score_variant_scan",
   "arguments": {
     "counts": "<string>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### shortlist_cohort_variants
+
+**Shortlist cohort variants**: _Which calls in this cohort are worth bench time, what does each one rest on, and what experiment would settle it?_
+
+Rank a cohort's alternate alleles for bench follow-up and say why every other one is not on the list. Each row carries what it rests on: the consequence its reference transcripts predict, how often the allele is carried in this cohort, the group it is most frequent in with a Fisher exact test and a multiple-testing adjustment over every allele tested, the exact Hardy-Weinberg p for the site, and how many of the four published confirmation criteria the call meets, and the experiment that would settle it, from a Sanger confirmation at the locus to re-genotyping the samples with no call. Every exclusion names the stage that dropped the allele, the measurement that did it and the knob that would let it through. The deliverables are a table, an exclusion table and a readable report. This is a PRIORITISATION FOR FOLLOW-UP, not a finding and not a clinical interpretation: nothing is trained, fitted or predicted, and no row asserts that an allele does anything.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Cohort frequency, call rate, Hardy-Weinberg and every group contrast are counted from the FORMAT/GT calls; a missing call lowers the denominator and is never counted as reference.
+- The group contrast compares the group the allele is most frequent in against every other GROUPED sample, so samples the table does not list are in neither side.
+- The multiple-testing adjustment's denominator is every allele this run tested, not the alleles that survived the cascade.
+- Impact and the consequence term are the Sequence Ontology's through the reference's own transcripts; they are a prediction from the annotation, not a measurement.
+- The four confirmation criteria are PMC7952542's defaults for a clinical exome, and that paper says each laboratory sets its own.
+
+**Does not:**
+- It prioritises; it does not classify. No row is evidence that an allele has an effect, and none is a clinical assertion.
+- Population frequency outside this cohort is not looked up: no authority is reached from here, and each row says so rather than leaving the field blank.
+- A copy-number or structural call is excluded by name, because Sanger reads a sequence and cannot count copies (PMC7952542 sent those to MLPA and CGH).
+- With no reference, no allele carries a consequence and the ranking's first key is level for every row.
+- The recessive maximum credible allele frequency is refused rather than computed: the published equation is a figure image in every copy reachable from here.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `vcf` | string | **yes** |  |  | the call set as VCF text (a .vcf, or a .vcf.gz already decompressed); FILTER, QUAL, INFO and every record's GT are read, ploidy 2. |
+| `populations` | string |  | `""` |  | a sample table: a header row with a `sample` column and one or more grouping columns (tab-separated, as 1000 Genomes' .panel). Without it no group contrast is tested. |
+| `groupBy` | string |  | `""` |  | which column of the sample table groups the samples; empty is its first grouping column. |
+| `reference` | string |  | `""` |  | the sequence the calls were made against, as GenBank, so each allele gets a consequence from its transcripts. Without it every row says the consequence is unknown rather than guessing one. |
+| `referenceOffset` | number |  | `1` | ≥ 1 | the 1-based position the reference's first base has in the call set's contig; 1 when it is the whole contig. |
+| `confirmationSample` | string |  | `""` |  | the sample whose FORMAT/DP and FORMAT/AD the confirmation criteria are read from. Empty falls back to INFO/DP, which on a multi-sample call set is the site's total across every sample, and the row says so when it happens. |
+| `callRateMin` | number |  | `0.95` | 0–1 | fraction of samples with a call at the site; below it the site is excluded (Anderson et al. 2010 re-genotype above 5% failure). |
+| `hweP` | number |  | `1e-05` | 0–1 | exact HWE p below which the site reads as a genotyping artefact (Anderson et al. 2010's `--hwe 0.00001`; the literature runs 1e-3 to 5.7e-7). |
+| `minAlleleCount` | number |  | `1` | ≥ 0 | times the allele must be seen in the cohort; 1 keeps every allele somebody carries. |
+| `maxCohortFrequency` | number |  | `0` | 0–1 | cohort frequency above which an allele is too common to be a candidate; 0 applies no ceiling. |
+| `inheritance` | `"none"` · `"dominant"` · `"recessive"` |  | `"none"` |  | set a frequency ceiling from a disease model instead of a bare number (Whiffin et al. 2017's maximum credible allele frequency). Recessive is refused by name: the published equation is a figure image. Values: none (No model), recessive (Recessive (refused)). |
+| `prevalence` | number |  | `0` | 0–1 | disease prevalence as a fraction of individuals (1/500 = 0.002). Only when inheritance is dominant. |
+| `maxAllelicContribution` | number |  | `0` | 0–1 | the largest share of cases one allele could account for. Only when inheritance is dominant. |
+| `penetrance` | number |  | `0` | 0–1 | penetrance of the allele, as a fraction. Only when inheritance is dominant. |
+| `keepImpacts` | (`"HIGH"` · `"MODERATE"` · `"LOW"` · `"MODIFIER"` · `"none"`)[] |  | `[]` |  | which predicted impacts stay on the list; empty keeps every impact, including an allele nothing annotated. |
+| `requirePass` | boolean |  | `true` |  | a call whose FILTER column is not PASS is sent for confirmation. |
+| `minQual` | number |  | `100` | ≥ 0 | Phred-scaled QUAL floor (PMC7952542: 100). |
+| `minDepth` | number |  | `20` | ≥ 0 | read-depth floor at the site (PMC7952542: 20x). |
+| `minAlleleFraction` | number |  | `0.2` | 0–1 | variant allele fraction floor, as a fraction (PMC7952542: 0.2). |
+| `homopolymerRun` | number |  | `0` | ≥ 0 | a run at least this long in the reference makes an otherwise-cleared call a Sanger one; 0 does not run the check (the paper names the exception and gives no length). |
+| `adjust` | `"BH"` · `"BY"` · `"bonferroni"` · `"holm"` · `"hochberg"` · `"hommel"` · `"none"` |  | `"BH"` |  | how the contrast p-values are adjusted across the alleles tested (R's p.adjust). Values: BH (Benjamini-Hochberg), BY (Benjamini-Yekutieli). |
+| `maxAdjustedP` | number |  | `0` | 0–1 | keep only alleles whose adjusted contrast p is at most this; 0 reports the contrast and filters on nothing. |
+| `order` | (`"impact"` · `"groupContrast"` · `"rarity"` · `"callQuality"` · `"position"`)[] |  | `[]` |  | the lexicographic ranking key, applied in order; empty is impact, group contrast, rarity, call quality, position. |
+| `limit` | number |  | `25` | ≥ 0 | rows to return; the exclusions and the counts are never truncated. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `shortlist` | any |  | the ranked rows: locus, allele, consequence, cohort count and frequency, call rate, the top group with its counts and adjusted p, Hardy-Weinberg, the confirmation verdict with where its depth was read, the evidence lines, the next experiments and the gaps |
+| `excluded` | any |  | every allele that did not make the list: its locus, the stage that excluded it, the measurement in words and the knob that would let it through |
+| `summary` | any |  | the cohort as counted (records, alleles, samples, groups, ungrouped samples), the per-stage exclusion counts, the frequency ceiling that was applied and where it came from, and what the run could not answer |
+| `table` | string or null |  | the shortlist as a TSV, one header line and one line per ranked row |
+| `exclusionsTable` | string or null |  | the exclusions as a TSV |
+| `report` | string or null |  | the readable report: what the list is, each candidate with its evidence and next experiment, the policy that made it and the exclusions |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "shortlist_cohort_variants",
+  "arguments": {
+    "vcf": "<string>",
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }

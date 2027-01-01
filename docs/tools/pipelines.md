@@ -2,13 +2,14 @@
 
 _Chain tools into reproducible workflows, export records, keep lab notes._
 
-14 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+15 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
 | Tool | What it answers |
 |---|---|
 | [`build_addgene_deposit`](#build_addgene_deposit) | Fill Addgene's deposit spreadsheet from this record. |
+| [`build_deposit_pack`](#build_deposit_pack) | What does Addgene need to accept this construct, and what is still missing? |
 | [`compare_constructions`](#compare_constructions) | Were these two constructs built the same way, step by step? |
 | [`export_construction_record`](#export_construction_record) | Write this construct's recorded build as the document named. |
 | [`export_map_svg`](#export_map_svg) | What does this molecule's map look like as a publication figure, circular or linear? |
@@ -63,6 +64,72 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "name": "build_addgene_deposit",
   "arguments": {
     "genbank": "<string>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### build_deposit_pack
+
+**Build deposit pack**: _What does Addgene need to accept this construct, and what is still missing?_
+
+Turn one finished construct into the pack its depositor hands Addgene: Addgene's own spreadsheet filled in, the annotated GenBank file, the map, a covering message, and the verification certificate and construct dossier behind them, in one zip. Every field is filled from the record and says where from, or is named as the depositor's to answer; every blocker says what clears it. Run it once without answers to read the open fields and their choices, then again with them. It WRITES FILES and sends nothing.
+
+<sub>read-only · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- The record given is the plasmid being deposited, and its name is the final one: Addgene's sheet says later changes mean amending legal agreements.
+
+**Does not:**
+- It is for one plasmid and one repository, Addgene. Other repositories' requirements are not covered.
+- It never certifies, consents or signs. The biosafety, hazard and agreement statements are left to the depositor and their institution.
+- Contact details and the Addgene username are not asked for. They are bracketed gaps in the covering message.
+- Needs the network, to fetch the sheet Addgene is using now.
+
+**No scientific claim:** Fills a repository's form from the record and the depositor's answers. The certificate inside it carries its own evidence.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `genbank` | string |  |  |  | the construct, as GenBank text. Left out, the open record is used. |
+| `answers` | object |  | `{}` |  | your answers, by the column names of Addgene's sheet, e.g. {"Purpose": "Expresses EGFP in E. coli", "Growth Temp": "37 C"}. A drop-down takes one of its own choices, listed in `fields`. An answer here replaces what the record filled in. |
+| `distribution` | `"Hold for Publication"` · `"Distribute Pending QC"` |  |  |  | when Addgene may release it. |
+| `principal_investigator` | string |  |  |  | the PI whose lab first made the construct. Also names the spreadsheet file. |
+| `organization` | string |  |  |  | the organization where the construct was first made. |
+| `reads` | string[] |  |  |  | the construct's sequencing reads, by file name or id, for the enclosed certificate. Left out, the certificate already issued for this construct is enclosed, or one is issued on every trace and FASTQ there is. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `verdict` | string |  | blocked, waiting (nothing blocks it but required answers are missing) or ready. Gate on this |
+| `headline` | string |  | that verdict in one sentence, with its counts |
+| `blockers` | any |  | what stops the deposit: the field, why, what clears it, and whose requirement it is. Empty when nothing does |
+| `questions` | any |  | the required fields only the depositor can answer, with the choices, Addgene's own words, and anything the record suggests |
+| `fields` | any |  | every field of the deposit with its status, its value, where the value came from, and the requirement behind it: published with its page, not verified, or Cadette's own |
+| `files` | any |  | the files in the pack: each name and what it is |
+| `submission_markdown` | string |  | SUBMISSION.md: the whole pack read as one page |
+| `archive` | any |  | the pack as a zip: `name`, and its bytes as `base64` |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "build_deposit_pack",
+  "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
@@ -530,7 +597,7 @@ The built-in starter workflows: id, name, what each does and which tools it chai
 
 How many biological replicates an RNA-seq experiment needs when the question is about the WHOLE experiment rather than one gene: the exact negative-binomial test with the per-gene α derived from a target false discovery rate across m genes of which m1 are expected to move (RnaSeqSampleSize 2.23.0, Zhao et al. 2018; the test is Robinson & Smyth 2008's, edgeR's exactTest), or the AVERAGE power across genes whose effects differ, with the FDR controlled (ssizeRNA 1.3.3, Bi & Liu 2016). Give `solve_for` n to size the experiment or power to score a design. With `counts` and `dispersions` from a pilot, the power is computed per gene over that real distribution rather than for one idealised gene. Unlike calculate_rnaseq_power this makes no normal approximation, so it is the one to use at small n or low counts.
 
-<sub>read-only · runs locally on the engine</sub>
+<sub>read-only · runs locally on the engine · randomised, reproducible with its seed</sub>
 
 **Assumes:**
 - Counts are negative binomial; the gene-level test is the exact conditional test on the two groups' totals, not a normal approximation.
@@ -563,6 +630,13 @@ How many biological replicates an RNA-seq experiment needs when the question is 
 | `normalization_ratio` | number |  | `1` | ≥ 0 | w, the ratio of the two groups' normalization factors. Only when method is exact. Advanced. |
 | `counts` | number[] |  |  |  | a pilot's average read count per gene. With `dispersions`, the power is computed for each of these genes and averaged, instead of for one idealised gene. Only when method is exact. |
 | `dispersions` | number[] |  |  |  | the dispersion of each gene in `counts`, in the same order. Only when method is exact. |
+| `pilot_table` | string |  |  |  | a pilot experiment's RAW read counts: genes in rows with the gene ID first, samples in columns, tab- or comma-separated, a header row naming the samples. edgeR estimates each gene's average count and dispersion from it (RnaSeqSampleSize's est_count_dispersion), and the design is sized over what that pilot actually shows instead of a typed guess. Only when method is exact. |
+| `pilot_groups` | string |  |  |  | each pilot column's group, in the header's order, separated by commas (e.g. 'control, control, treated, treated'). Dispersion is estimated WITHIN groups, so leaving this unset on a pilot that compared two conditions counts the treatment as biological variation and oversizes the design. Only when pilot_table is set. |
+| `pilot_genes` | number |  | `100` | ≥ 0 | how many of the pilot's genes are drawn at random to represent the distribution (RnaSeqSampleSize's repNumber). Every answer is a mean over THESE genes, so this is the Monte-Carlo size of the estimate: raising it steadies the answer and costs time, and 0 uses every gene above the count floor for the exact value it estimates. Only when pilot_table is set. |
+| `pilot_seed` | number |  | `1` |  | the seed that draw runs under; the same table, settings and seed always select the same genes and give the same answer. Upstream draws unseeded, so its own answer moves between runs. Only when pilot_table is set. Advanced. |
+| `pilot_min_count` | number |  | `5` | ≥ 1 | genes whose average count in the pilot is below this are not asked about (RnaSeqSampleSize's minAveCount). Only when pilot_table is set. Advanced. |
+| `pilot_max_count` | number |  | `2000` | ≥ 1 | counts at or above this are held at it, because power is flat up there (maxAveCount). Only when pilot_table is set. Advanced. |
+| `pilot_lib_size` | number |  |  | ≥ 1 | the library size the planned experiment will be sequenced at; every pilot count is scaled by it, so a pilot sequenced shallower does not make the design look underpowered. Left unset, the pilot's own. Only when pilot_table is set. Advanced. |
 | `effect_mean` | number |  | `1.2` |  | the mean of the normal each gene's true log-fold-change is drawn from. Only when method is average_power. |
 | `effect_sd` | number |  | `0.1` | ≥ 0 | the spread of those true effects ACROSS genes; 0 would make every gene identical. Only when method is average_power. |
 | `sigma` | number |  | `1` | ≥ 0 | the common within-gene standard deviation on that scale. Only when method is average_power. |
@@ -611,7 +685,8 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | `curve.bands[].low` | (number or null)[] |  |  |
 | `curve.bands[].high` | (number or null)[] |  |  |
 | `rows` | any |  | each (n, power) the search evaluated, one row per n in n order, or every (pi0, n, power) for average power |
-| `perGene` | any |  | the power of each gene in `counts`, when a pilot distribution was given |
+| `perGene` | any |  | the power of each gene in `counts`, when a pilot distribution was given, named when it came from a pilot table |
+| `pilot` | any |  | what was read off a `pilot_table`: genes in it, genes kept, its samples and their groups, edgeR's common dispersion and BCV, and the library size the counts were scaled to |
 | `rCall` | string or null |  | the R call that reproduces the answer |
 
 </details>

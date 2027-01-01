@@ -2,7 +2,7 @@
 
 _Pairwise and multiple alignment, dot plots, model selection, trees and tree comparison._
 
-24 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+25 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -28,6 +28,7 @@ _Pairwise and multiple alignment, dot plots, model selection, trees and tree com
 | [`draw_tree`](#draw_tree) | What does this tree look like as a figure? |
 | [`ebi_align`](#ebi_align) | What does the EMBL-EBI reference tool named return for these sequences? |
 | [`export_tree`](#export_tree) | What does this tree look like in Newick, NEXUS, PhyloXML or NeXML? |
+| [`lineage_tree`](#lineage_tree) | Within this clone, which sequence gave rise to which, and how many mutations lie on each branch? |
 | [`select_substitution_model`](#select_substitution_model) | Which substitution model do these data prefer, by AIC, AICc or BIC with Akaike weights? |
 | [`test_tree_topologies`](#test_tree_topologies) | Of these candidate trees, which does the alignment reject, by the AU test and its companions? |
 | [`transform_tree`](#transform_tree) | What does this tree look like re-rooted, pruned, ladderized, or with weak branches collapsed? |
@@ -533,7 +534,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | `coordinates` | any |  | each row's coordinates on the leading axes, {name, pc: [axis 1, axis 2, …]} |
 | `points3d` | any |  | each row on the first three axes (PC1–3, or PaSiMap dimensions 1–3), {name, x, y, z}: what a rotatable 3-D view draws |
 | `eigenvalues` | any |  | every eigenvalue, axis 1 first (PaSiMap: its 8, the 2nd onward corrected for missing scores) |
-| `similarity` | any[] |  | the pairwise matrix the method embedded, rows in alignment order (PaSiMap: the rounded alignment scores, empty on the diagonal and where a pair has no score) |
+| `similarity` | array or null |  | the pairwise matrix the method embedded, rows in alignment order (PaSiMap: the rounded alignment scores, empty on the diagonal and where a pair has no score) |
 
 </details>
 
@@ -642,6 +643,8 @@ Read one window of a BAM or SAM in this project: its reads, the depth across it,
 | `hide_secondary` | boolean |  | `false` |  | drop secondary alignments (FLAG 0x100). |
 | `hide_supplementary` | boolean |  | `false` |  | drop supplementary alignments (FLAG 0x800). |
 | `hide_duplicates` | boolean |  | `false` |  | drop reads marked as PCR or optical duplicates (FLAG 0x400). |
+| `min_site_percent` | number |  | `20` | 1–100 | how much of a position’s base quality must disagree with the reference for `sites` to list it, in percent (igv.js colors its coverage track from 20). |
+| `min_site_reads` | number |  | `2` | 1–1000 | how many reads must carry the same change for `sites` to list it. |
 | `max_reads` | number |  | `3000` | 1–20000 | the record cap. More reads than this overlap the window and the result is an even sample of them, with `sampled` saying so: the pane’s own cap is the default. |
 
 Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
@@ -655,10 +658,11 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | `hidden` | number |  | reads in the window the filters removed: 0 with an active filter is a real answer |
 | `sampled` | boolean |  | more reads overlap the window than the cap allows, so `reads` is an even sample rather than all of them |
 | `window` | string |  | the window actually read, as a locus string |
-| `depth_mean` | number |  | mean depth across the window’s coverage bins, over ALL reads: the coverage track is full-depth, as BamView’s is, so filters do not move it |
+| `depth_mean` | number |  | mean depth across the window’s coverage bins, over every read the filters keep, sampled or not |
 | `depth_max` | number |  | the deepest bin |
 | `coverage` | any |  | the depth profile as bins across the window, in order |
-| `depthPlot` | object or null |  | the coverage track as the pileup draws it: each bin's lowest, mean and highest per-base depth over ALL reads, so a dropout narrower than a bin still shows in the minimum |
+| `sites` | any |  | each position where the reads disagree with the reference: 1-based position, reference, change (a base, `del` or `ins`), length, reads carrying it and how many of those are forward, depth, fraction, and the count of A, C, G, T and N. Counts of what the reads show, not variant calls. The reference base comes from the reads’ MD tags; null on a window over 500,000 bp |
+| `depthPlot` | object or null |  | the coverage track as the pileup draws it: each bin's lowest, mean and highest per-base depth over every read the filters keep, so a dropout narrower than a bin still shows in the minimum |
 | `depthPlot.x` | number[] |  |  |
 | `depthPlot.series` | object[] |  |  |
 | `depthPlot.series[].name` | string |  |  |
@@ -1460,6 +1464,65 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "name": "export_tree",
   "arguments": {
     "tree": "<string>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### lineage_tree
+
+**Lineage tree**: _Within this clone, which sequence gave rise to which, and how many mutations lie on each branch?_
+
+Build one clone's lineage tree: its sequences placed in the germline's coordinate frame, identical reads collapsed, a maximum-parsimony tree searched over them and rooted at the germline, with every inferred ancestor's sequence reconstructed and every branch weighed in mutations. Validated against Alakazam 1.6.0 and PHYLIP dnapars: over 47 clones of a real repertoire the tree is never worse than dnapars's and explains two of them with fewer mutations.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- The germline is the root: every other sequence in a clone descends from it by definition, which is what makes the branches directional.
+- Maximum parsimony: the tree that explains the clone with the fewest mutations.
+
+**Does not:**
+- Several trees can explain a clone with the same number of mutations; one is returned and its score is what can be compared.
+- Identical reads collapse to one node carrying the count, so the tree has fewer tips than the clone has reads.
+- A tree is only as good as the clone: two lineages grouped into one clone make one tree of two families.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `rearrangements` | object[] | **yes** |  |  | the AIRR rows of ONE clone, carrying `sequence_alignment`, `germline_alignment` and `v_germline_start`. |
+| `clone_id` | string |  |  |  | when the rows span several clones, which one to build the tree for. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `newick` | string |  | the tree in Newick, rooted at the germline |
+| `edges` | any |  | each branch: parent, child, and the mutations between them |
+| `nodes` | any |  | every node, observed rows and reconstructed ancestors alike, with the sequence it carries and how many reads it stands for |
+| `mutations` | number |  | the total mutations the tree explains the clone with |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "lineage_tree",
+  "arguments": {
+    "rearrangements": [],
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }

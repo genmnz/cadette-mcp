@@ -6,7 +6,7 @@
 
 ### The research and discovery engine your AI assistant computes with
 
-**<!-- COUNT:START -->459<!-- COUNT:END --> tools, <!-- VALIDATED:START -->406<!-- VALIDATED:END --> of them validated against their field's reference software · <!-- DOMAINS:START -->67<!-- DOMAINS:END --> scientific domains · one URL · free · private by design**
+**<!-- COUNT:START -->481<!-- COUNT:END --> tools, <!-- VALIDATED:START -->427<!-- VALIDATED:END --> of them validated against their field's reference software · <!-- DOMAINS:START -->74<!-- DOMAINS:END --> scientific domains · one URL · free · private by design**
 
 **Discover** what is unusual · **Design** the experiment · **Simulate** the bench · **Analyze** the data · **Verify** the result
 
@@ -120,7 +120,7 @@ claude plugin install cadette@cadette-by-pm
 **Any other MCP client:** add a remote server with the URL above. Field-by-field help for every
 connector dialog is at [cadette.by-pm.workers.dev/docs/api/mcp](https://cadette.by-pm.workers.dev/docs/api/mcp).
 
-**Light on context:** the full endpoint's `tools/list` is <!-- LISTBYTES:START -->2.7 MB<!-- LISTBYTES:END -->
+**Light on context:** the full endpoint's `tools/list` is <!-- LISTBYTES:START -->2.9 MB<!-- LISTBYTES:END -->
 of JSON, which a client holds for the whole session. `https://cadette.by-pm.workers.dev/mcp/discover` lists a
 handful of tools (`find_tools` searches the catalogue, `call_tool` runs a match) in place of all of them. Every domain below has its
 own endpoint too, `https://cadette.by-pm.workers.dev/mcp/<domain>`, for example `/mcp/qpcr`, `/mcp/crispr` or
@@ -281,8 +281,8 @@ has one line on the work it does in a normal day; each tool, the question it ans
 reference entry (every argument with its type, default, range and allowed values, every output field
 with its unit, and what the tool assumes and deliberately does not do).
 
-`tools/list` on the full endpoint returns <!-- TOTAL:START -->469<!-- TOTAL:END --> tools. The
-<!-- COUNT:START -->459<!-- COUNT:END --> in the line under the title is that number without the
+`tools/list` on the full endpoint returns <!-- TOTAL:START -->493<!-- TOTAL:END --> tools. The
+<!-- COUNT:START -->481<!-- COUNT:END --> in the line under the title is that number without the
 workspace tools — the record, library and workflow plumbing — because those answer no scientific
 question. Which figure answers which question:
 [the protocol guide](docs/protocol.md#how-many-tools-and-which-number-answers-which-question).
@@ -304,7 +304,7 @@ question. Which figure answers which question:
 |  | [**Gene finding**](#gene-finding)<br><sub>`/mcp/gene-finding`</sub> | 1 | Annotate a raw prokaryotic or viral contig: protein-coding, tRNA, tmRNA and other non-coding RNA genes, ready for every other tool. |
 |  | [**Population genetics**](#population-genetics)<br><sub>`/mcp/population-genetics`</sub> | 14 | From a VCF and a population map: per-site statistics, linkage disequilibrium, Fst, nucleotide diversity, genotype PCA and ancestry proportions. From long reads: which alleles share a chromosome copy (diploid or polyploid), and which haplotype each read came from. |
 | 🧬 Cloning & construct design | [**Plasmid map**](#plasmid-editor)<br><sub>`/mcp/plasmid-editor`</sub> | 1 | See how often each enzyme cuts the map you are editing, to pick single and double cutters at a glance. |
-|  | [**Digests & gels**](#digest-gel)<br><sub>`/mcp/digest-gel`</sub> | 9 | Plan the diagnostic digest: sites (with star activity and methylation blocking), NEB buffer and temperature, the fragments, and a virtual gel lane or a whole plate before you pour one. Afterwards, size the bands on the gel photograph and see which predicted fragment each one is. |
+|  | [**Digests & gels**](#digest-gel)<br><sub>`/mcp/digest-gel`</sub> | 10 | Plan the diagnostic digest: sites (with star activity and methylation blocking), NEB buffer and temperature, the fragments, and a virtual gel lane or a whole plate before you pour one. Afterwards, size the bands on the gel photograph and see which predicted fragment each one is. |
 |  | [**Ligation**](#ligation)<br><sub>`/mcp/ligation`</sub> | 2 | Simulate a ligation or a one-pot restriction–ligation and see which products the ends allow. |
 |  | [**Gibson & LIC**](#gibson)<br><sub>`/mcp/gibson`</sub> | 6 | Plan Gibson, multi-insert and ligation-independent cloning: primers with Tm-matched overlaps, the assembled product, and combinatorial libraries member by member. |
 |  | [**Golden Gate & MoClo**](#golden-gate)<br><sub>`/mcp/golden-gate`</sub> | 8 | Golden Gate end to end: domesticate internal sites, add fusion-site primers, choose high-fidelity overhang sets or split points, check the parts, simulate the assembly and report it. |
@@ -312,14 +312,14 @@ question. Which figure answers which question:
 |  | [**Assembly plans**](#assembly-plan)<br><sub>`/mcp/assembly-plan`</sub> | 1 | Simulate a multi-level assembly plan, each level's products becoming the next level's parts. |
 |  | [**Annotation**](#auto-annotate)<br><sub>`/mcp/auto-annotate`</sub> | 4 | Find the known parts a sequence carries (origins, markers, tags, lox and att sites), the iGEM part that matches it exactly, its insertion sequences, and the motifs a set of sequences shares. |
 |  | [**Feature files**](#file-format-compatibility)<br><sub>`/mcp/file-format-compatibility`</sub> | 1 | Lay a GTF's features onto a record and see which ones do not fit. |
-|  | [**Construct provenance**](#provenance)<br><sub>`/mcp/provenance`</sub> | 4 | Recover what a construct was built from, compare two builds step by step, and write the build as a numbered bench protocol. |
-|  | [**Submission & export**](#interoperability)<br><sub>`/mcp/interoperability`</sub> | 4 | Get a record out the door: NCBI GenBank and ENA submission sets, an Addgene deposit sheet, a publication-ready map. |
-| 🔥 Primers, PCR & qPCR | [**Primer design**](#primer-designer)<br><sub>`/mcp/primer-designer`</sub> | 14 | Primers for every kind of PCR (standard, sequencing, bisulfite, degenerate and CODEHOP, LAMP), checked for structure, SNPs under the 3' end and specificity, screened as a set against several templates, and laid out as a plate order or an oligo-pool file. |
+|  | [**Construct provenance**](#provenance)<br><sub>`/mcp/provenance`</sub> | 5 | Recover what a construct was built from, compare two builds step by step, and write the build as a numbered bench protocol. |
+|  | [**Submission & export**](#interoperability)<br><sub>`/mcp/interoperability`</sub> | 5 | Get a record out the door: NCBI GenBank and ENA submission sets, an Addgene deposit sheet, a publication-ready map. |
+| 🔥 Primers, PCR & qPCR | [**Primer design**](#primer-designer)<br><sub>`/mcp/primer-designer`</sub> | 15 | Primers for every kind of PCR (standard, sequencing, bisulfite, degenerate and CODEHOP, LAMP), checked for structure, SNPs under the 3' end and specificity, screened as a set against several templates, and laid out as a plate order or an oligo-pool file. |
 |  | [**PCR simulation**](#pcr)<br><sub>`/mcp/pcr`</sub> | 5 | Run the PCR on paper: product, RT-PCR, fusion and multiplex PCR, and the thermocycler program to run it. |
 |  | [**Melting temperature**](#tm-conditions)<br><sub>`/mcp/tm-conditions`</sub> | 2 | An oligo's Tm in your buffer, step by step, and a molecule's full melt profile with its HRM peaks. |
-|  | [**qPCR & digital PCR**](#qpcr)<br><sub>`/mcp/qpcr`</sub> | 20 | From assay design to the figure: TaqMan and Scorpion checks, the standard to order and its dilutions, Cq calling, ΔΔCq with propagated uncertainty, several reference genes across several plates, detection and quantification limits, melt curves, RDML and EDS runs, ddPCR droplet gating and a MIQE checklist. |
+|  | [**qPCR & digital PCR**](#qpcr)<br><sub>`/mcp/qpcr`</sub> | 21 | From assay design to the figure: TaqMan and Scorpion checks, the standard to order and its dilutions, Cq calling, ΔΔCq with propagated uncertainty, several reference genes across several plates, detection and quantification limits, melt curves, RDML and EDS runs, ddPCR droplet gating and a MIQE checklist. |
 |  | [**Fragment analysis**](#fragment-analysis)<br><sub>`/mcp/fragment-analysis`</sub> | 1 | Size each peak of a capillary fragment run against its own size standard. |
-| ✂️ Genome editing & mutagenesis | [**CRISPR**](#crispr)<br><sub>`/mcp/crispr`</sub> | 14 | Design and score guides (DeepHF, DeepSpCas9, Rule Set 3), survey off-targets, fold the guide, plan pooled libraries, analyse screens, quantify edits from traces with TIDE-style decomposition, and find which phages a genome's own CRISPR spacers target. |
+| ✂️ Genome editing & mutagenesis | [**CRISPR**](#crispr)<br><sub>`/mcp/crispr`</sub> | 15 | Design and score guides (DeepHF, DeepSpCas9, Rule Set 3), survey off-targets, fold the guide, plan pooled libraries, analyse screens, quantify edits from traces with TIDE-style decomposition, and find which phages a genome's own CRISPR spacers target. |
 |  | [**Mutagenesis**](#mutagenesis)<br><sub>`/mcp/mutagenesis`</sub> | 6 | Primers for point, multi-site, indel, codon-tiling and saturation mutagenesis, and the predicted effect of the change. |
 |  | [**Deep mutational scanning**](#deep-mutational-scanning)<br><sub>`/mcp/deep-mutational-scanning`</sub> | 4 | Score every variant of a mutational scan from its counts, combine the replicates with honest errors, map which positions tolerate change, and check that the library you screened is the one you designed. |
 | 🎛️ Expression & synthetic biology | [**Sequence optimisation**](#optimize)<br><sub>`/mcp/optimize`</sub> | 9 | Make a gene synthesizable and expressible: optimise under constraints, scrub restriction sites and cryptic splice sites, check every invariant still holds, and plan the gene-fragment order. |
@@ -330,8 +330,8 @@ question. Which figure answers which question:
 |  | [**DNA origami & nanotech**](#dna-origami)<br><sub>`/mcp/dna-origami`</sub> | 7 | Route scaffolds and staples for rectangles and wireframes, export to oxDNA and simulate, and model strand equilibria and strand-displacement networks. |
 |  | [**Barcodes & indexes**](#barcode-design)<br><sub>`/mcp/barcode-design`</sub> | 9 | Design index sets with guaranteed error correction, check color balance, hopping risk and whether the demultiplexer will accept your mismatch setting, demultiplex reads, and export the order sheet or SampleSheet. |
 |  | [**In-situ probes**](#ish-probes)<br><sub>`/mcp/ish-probes`</sub> | 5 | Probe sets for FISH, HCR v3.0, padlock, MERFISH and Xenium panels, screened for off-target binding. |
-| 📈 Sequencing, reads & verification | [**Sanger traces**](#chromatogram)<br><sub>`/mcp/chromatogram`</sub> | 14 | Read the chromatogram: trim, re-call bases and mixed bases, build a contig or consensus, find indels, and measure base editing. |
-|  | [**Clone verification**](#splicecraft)<br><sub>`/mcp/splicecraft`</sub> | 6 | Verify a clone against its design read by read, tell a bad clone from a bad run, and classify the parts of a Golden Gate grammar. |
+| 📈 Sequencing, reads & verification | [**Sanger traces**](#chromatogram)<br><sub>`/mcp/chromatogram`</sub> | 15 | Read the chromatogram: trim, re-call bases and mixed bases, build a contig or consensus, find indels, and measure base editing. |
+|  | [**Clone verification**](#splicecraft)<br><sub>`/mcp/splicecraft`</sub> | 9 | Verify a clone against its design read by read, tell a bad clone from a bad run, and classify the parts of a Golden Gate grammar. |
 |  | [**Alignment**](#msa-and-sanger-compare)<br><sub>`/mcp/msa-and-sanger-compare`</sub> | 9 | Pairwise and multiple alignment, reads against a reference, redundancy and PCA of an alignment, profile HMMs built and searched, and whether an RNA alignment's covariation supports its structure. |
 |  | [**Read mapping**](#read-mapping)<br><sub>`/mcp/read-mapping`</sub> | 3 | Trim reads, map them to a reference, or assemble them with no reference. |
 |  | [**BAM & SAM**](#alignment-bam)<br><sub>`/mcp/alignment-bam`</sub> | 2 | Open a window of a BAM or SAM: reads, depth, pairing, and how well they agree with the reference. |
@@ -358,13 +358,20 @@ question. Which figure answers which question:
 |  | [**Structure files & complexes**](#structures) | 2 | Read a PDB or mmCIF file, and see which antibody residues touch which antigen residues, how close, and how. |
 | ⚗️ Chemistry | [**Cheminformatics**](#cheminformatics)<br><sub>`/mcp/cheminformatics`</sub> | 18 | Assess, compare and cluster molecules; tautomers, protonation states and conformers; scaffolds, R-groups, matched pairs and activity cliffs; reactions with atom maps; library search and chemical-space maps. |
 | 🧪 Cells & the bench | [**Flow & mass cytometry**](#flow-cytometry)<br><sub>`/mcp/flow-cytometry`</sub> | 32 | From FCS to answer: QC, compensation and spectral unmixing (autofluorescence included), auto-gating, FlowSOM and SPADE clustering, batch normalisation, CyTOF bead normalisation and debarcoding, cell cycle, proliferation and differential abundance. |
-|  | [**Bench calculations**](#bench)<br><sub>`/mcp/bench`</sub> | 5 | Dilutions, serial dilutions, mass to moles and copies, master mixes, and buffers with their pH at your temperature. |
+|  | [**Bench calculations**](#bench)<br><sub>`/mcp/bench`</sub> | 6 | Dilutions, serial dilutions, mass to moles and copies, master mixes, and buffers with their pH at your temperature. |
 |  | [**Curve fitting**](#curve-fitting)<br><sub>`/mcp/curve-fitting`</sub> | 5 | Turn plate-reader numbers into the constant you report, with its confidence interval: IC50 and EC50, Vmax, Km and the inhibition mechanism, growth rate and lag, ELISA concentrations off a standard curve that passes or fails, and a protein's melting shift with a ligand. |
 |  | [**Microscopy**](#microscopy)<br><sub>`/mcp/microscopy`</sub> | 5 | Measure the image instead of describing it: count nuclei and cells, size and brightness of each, nucleus-to-cytoplasm ratio, spots and stain overlap, image against image, in 3-D stacks, and cell tracks, speeds and divisions in a movie. |
 | 🧰 Everyday work, pipelines & figures | [**Everyday sequence work**](#sequence-basics) | 8 | The small things asked fifty times a day: translate, reverse-complement, GC, ORFs, RNA folding, bacterial promoters and terminators, FASTQ QC. |
 |  | [**Pipelines & checks**](#pipelines) | 8 | Chain tools into one reproducible call, and put the checks inside it: a value against a threshold, every row against a rule, filters, summaries and branches. Then export the session as a notebook a colleague can re-run. |
 |  | [**Figures**](#figures) | 3 | An alignment, a gel or a tree drawn by the engine, ready for a slide. |
 |  | [**Getting data in**](#data-in) | 1 | Bring records into a call: the bundled samples, the files you sent, and what each holds. |
+| ➕ More | [**Clone picks**](#clone-picks)<br><sub>`/mcp/clone-picks`</sub> | 1 |  |
+|  | [**Design check**](#design-check)<br><sub>`/mcp/design-check`</sub> | 1 |  |
+|  | [**Genome comparison**](#genome-comparison)<br><sub>`/mcp/genome-comparison`</sub> | 1 |  |
+|  | [**Immune repertoire**](#immune-repertoire)<br><sub>`/mcp/immune-repertoire`</sub> | 5 |  |
+|  | [**Strain archive**](#strain-archive)<br><sub>`/mcp/strain-archive`</sub> | 1 |  |
+|  | [**Transformation**](#transformation)<br><sub>`/mcp/transformation`</sub> | 1 |  |
+|  | [**Variant shortlist**](#variant-shortlist)<br><sub>`/mcp/variant-shortlist`</sub> | 1 |  |
 
 ### Every tool, and the question it answers
 
@@ -597,7 +604,7 @@ _See how often each enzyme cuts the map you are editing, to pick single and doub
 
 <a id="digest-gel"></a>
 <details>
-<summary><b>Digests & gels</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/digest-gel`</summary>
+<summary><b>Digests & gels</b> · 10 tools · `https://cadette.by-pm.workers.dev/mcp/digest-gel`</summary>
 
 _Plan the diagnostic digest: sites (with star activity and methylation blocking), NEB buffer and temperature, the fragments, and a virtual gel lane or a whole plate before you pour one. Afterwards, size the bands on the gel photograph and see which predicted fragment each one is._
 
@@ -609,6 +616,7 @@ _Plan the diagnostic digest: sites (with star activity and methylation blocking)
 | **Digest reaction conditions** <br><sub>[`digest_reaction_conditions`](docs/tools/cloning.md#digest_reaction_conditions)</sub> | Which buffer, temperature, cofactors and heat inactivation does a digest with these enzymes need, by NEB's own data? |
 | **Find restriction sites** <br><sub>[`find_restriction_sites`](docs/tools/cloning.md#find_restriction_sites)</sub> | Where do these enzymes cut this molecule, on which strand, and what end does each cut leave? |
 | **Find star sites** <br><sub>[`find_star_sites`](docs/tools/cloning.md#find_star_sites)</sub> | Where else could these enzymes cut this molecule under star conditions, by REBASE's star-activity list and its one-base rule? |
+| **Plan diagnostic digest** <br><sub>[`plan_diagnostic_digest`](docs/tools/cloning.md#plan_diagnostic_digest)</sub> | Which digest shows whether this clone is the right one, and what will I see if it is not? |
 | **Read gel image** <br><sub>[`read_gel_image`](docs/tools/cloning.md#read_gel_image)</sub> | What sizes are the bands on this gel photograph, and do they match the digest planned? |
 | **Run gel lane** <br><sub>[`run_gel_lane`](docs/tools/cloning.md#run_gel_lane)</sub> | Which bands, and in which DNA form, does a ladder, plasmid, digest or PCR lane of this molecule give? |
 | **Run gel plate** <br><sub>[`run_gel_plate`](docs/tools/cloning.md#run_gel_plate)</sub> | Where does each band run on this agarose gel, lane by lane? |
@@ -717,12 +725,13 @@ _Lay a GTF's features onto a record and see which ones do not fit._
 
 <a id="provenance"></a>
 <details>
-<summary><b>Construct provenance</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/provenance`</summary>
+<summary><b>Construct provenance</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/provenance`</summary>
 
 _Recover what a construct was built from, compare two builds step by step, and write the build as a numbered bench protocol._
 
 | Tool | Use it to answer |
 |---|---|
+| **Assemble construct dossier** <br><sub>[`assemble_construct_dossier`](docs/tools/cloning.md#assemble_construct_dossier)</sub> | What is the complete, evidenced record of this construct, and what is missing from it? |
 | **Compare constructions** <br><sub>[`compare_constructions`](docs/tools/pipelines.md#compare_constructions)</sub> | Were these two constructs built the same way, step by step? |
 | **Export construction record** <br><sub>[`export_construction_record`](docs/tools/pipelines.md#export_construction_record)</sub> | Write this construct's recorded build as the document named. |
 | **Get construction history** <br><sub>[`get_construction_history`](docs/tools/pipelines.md#get_construction_history)</sub> | What was this construct built from, by which recorded operations? |
@@ -732,13 +741,14 @@ _Recover what a construct was built from, compare two builds step by step, and w
 
 <a id="interoperability"></a>
 <details>
-<summary><b>Submission & export</b> · 4 tools · `https://cadette.by-pm.workers.dev/mcp/interoperability`</summary>
+<summary><b>Submission & export</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/interoperability`</summary>
 
 _Get a record out the door: NCBI GenBank and ENA submission sets, an Addgene deposit sheet, a publication-ready map._
 
 | Tool | Use it to answer |
 |---|---|
 | **Build addgene deposit** <br><sub>[`build_addgene_deposit`](docs/tools/pipelines.md#build_addgene_deposit)</sub> | Fill Addgene's deposit spreadsheet from this record. |
+| **Build deposit pack** <br><sub>[`build_deposit_pack`](docs/tools/pipelines.md#build_deposit_pack)</sub> | What does Addgene need to accept this construct, and what is still missing? |
 | **Build ENA submission** <br><sub>[`build_ena_submission`](docs/tools/design.md#build_ena_submission)</sub> | What flat file and manifest does ENA's Webin-CLI take for this record, and what would its validator refuse? |
 | **Build GenBank submission** <br><sub>[`build_genbank_submission`](docs/tools/design.md#build_genbank_submission)</sub> | What submission set (fasta with source modifiers and a feature table) does NCBI's table2asn take for this record, and what had to be refused or migrated? |
 | **Export map SVG** <br><sub>[`export_map_svg`](docs/tools/pipelines.md#export_map_svg)</sub> | What does this molecule's map look like as a publication figure, circular or linear? |
@@ -749,12 +759,13 @@ _Get a record out the door: NCBI GenBank and ENA submission sets, an Addgene dep
 
 <a id="primer-designer"></a>
 <details>
-<summary><b>Primer design</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/primer-designer`</summary>
+<summary><b>Primer design</b> · 15 tools · `https://cadette.by-pm.workers.dev/mcp/primer-designer`</summary>
 
 _Primers for every kind of PCR (standard, sequencing, bisulfite, degenerate and CODEHOP, LAMP), checked for structure, SNPs under the 3' end and specificity, screened as a set against several templates, and laid out as a plate order or an oligo-pool file._
 
 | Tool | Use it to answer |
 |---|---|
+| **Build oligo order pack** <br><sub>[`build_oligo_order_pack`](docs/tools/cloning.md#build_oligo_order_pack)</sub> | What exactly do I upload to order these oligos, and what in the design cannot be ordered as it stands? |
 | **Check primer specificity** <br><sub>[`check_primer_specificity`](docs/tools/analyze.md#check_primer_specificity)</sub> | Do these primer pairs make products off their template, and which pair ranks best by it? |
 | **Design bisulfite primers** <br><sub>[`design_bisulfite_primers`](docs/tools/amplify.md#design_bisulfite_primers)</sub> | Which BSP or MSP primers work on the bisulfite-converted strands, and where are the CpG islands? |
 | **Design CODEHOP** <br><sub>[`design_codehop`](docs/tools/amplify.md#design_codehop)</sub> | Which hybrid degenerate-core primers does a block of aligned protein give, for homologues too diverged for nucleotide design? |
@@ -803,7 +814,7 @@ _An oligo's Tm in your buffer, step by step, and a molecule's full melt profile 
 
 <a id="qpcr"></a>
 <details>
-<summary><b>qPCR & digital PCR</b> · 20 tools · `https://cadette.by-pm.workers.dev/mcp/qpcr`</summary>
+<summary><b>qPCR & digital PCR</b> · 21 tools · `https://cadette.by-pm.workers.dev/mcp/qpcr`</summary>
 
 _From assay design to the figure: TaqMan and Scorpion checks, the standard to order and its dilutions, Cq calling, ΔΔCq with propagated uncertainty, several reference genes across several plates, detection and quantification limits, melt curves, RDML and EDS runs, ddPCR droplet gating and a MIQE checklist._
 
@@ -824,6 +835,7 @@ _From assay design to the figure: TaqMan and Scorpion checks, the standard to or
 | **Plan qPCR standards** <br><sub>[`plan_qpcr_standards`](docs/tools/qpcr.md#plan_qpcr_standards)</sub> | What DNA do I order as the standard for this assay, and how do I dilute it to known copies per reaction? |
 | **Propagate uncertainty** <br><sub>[`propagate_uncertainty`](docs/tools/qpcr.md#propagate_uncertainty)</sub> | How uncertain is a reported qPCR quantity, given the uncertainty of each measurement in it, and which measurement contributes most? |
 | **Quantify dPCR** <br><sub>[`quantify_dpcr`](docs/tools/qpcr.md#quantify_dpcr)</sub> | What is the absolute concentration of a target from digital PCR partition counts, with a confidence interval? |
+| **Quantify PCR for publication** <br><sub>[`quantify_pcr_for_publication`](docs/tools/analyze.md#quantify_pcr_for_publication)</sub> | Which of these qPCR and digital PCR results can be published, with what uncertainty, and what must be reported with them? |
 | **Rank reference genes** <br><sub>[`rank_reference_genes`](docs/tools/analyze.md#rank_reference_genes)</sub> | Which candidate reference genes are most stable on this plate, by geNorm, NormFinder, BestKeeper, comparative delta-Ct and their consensus? |
 | **Read eds run** <br><sub>[`read_eds_run`](docs/tools/analyze.md#read_eds_run)</sub> | What run, plate, dyes and amplification curves does this QuantStudio .eds hold? |
 | **Read RDML run** <br><sub>[`read_rdml_run`](docs/tools/qpcr.md#read_rdml_run)</sub> | What does an RDML export hold, and what are one run's curves, Cq values, melts and partition counts as tables? |
@@ -848,7 +860,7 @@ _Size each peak of a capillary fragment run against its own size standard._
 
 <a id="crispr"></a>
 <details>
-<summary><b>CRISPR</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/crispr`</summary>
+<summary><b>CRISPR</b> · 15 tools · `https://cadette.by-pm.workers.dev/mcp/crispr`</summary>
 
 _Design and score guides (DeepHF, DeepSpCas9, Rule Set 3), survey off-targets, fold the guide, plan pooled libraries, analyse screens, quantify edits from traces with TIDE-style decomposition, and find which phages a genome's own CRISPR spacers target._
 
@@ -861,6 +873,7 @@ _Design and score guides (DeepHF, DeepSpCas9, Rule Set 3), survey off-targets, f
 | **CRISPR score DeepHF** <br><sub>[`crispr_score_deephf`](docs/tools/crispr.md#crispr_score_deephf)</sub> | What knockout efficiency does DeepHF predict for each guide under this nuclease and promoter? |
 | **CRISPR score DeepSpCas9** <br><sub>[`crispr_score_deepspcas9`](docs/tools/crispr.md#crispr_score_deepspcas9)</sub> | What indel frequency does DeepSpCas9 predict for each 30-nt context? |
 | **CRISPR score rule set 3** <br><sub>[`crispr_score_rule_set_3`](docs/tools/crispr.md#crispr_score_rule_set_3)</sub> | What does Rule Set 3 predict for each guide, under the tracrRNA it will be expressed with? |
+| **Design knock in donor** <br><sub>[`design_knock_in_donor`](docs/tools/design.md#design_knock_in_donor)</sub> | What exact molecule do I order to make this edit by homology-directed repair, and will the vendor make it? |
 | **Find CRISPR spacer targets** <br><sub>[`find_crispr_spacer_targets`](docs/tools/crispr.md#find_crispr_spacer_targets)</sub> | Which phages, plasmids or host loci do this genome's CRISPR spacers target, and what motif flanks the protospacers? |
 | **Fold guide** <br><sub>[`fold_guide`](docs/tools/crispr.md#fold_guide)</sub> | Does a spacer base-pair into its sgRNA scaffold, and what does the whole guide RNA fold into? |
 | **List sgRNA scaffolds** <br><sub>[`list_sgrna_scaffolds`](docs/tools/crispr.md#list_sgrna_scaffolds)</sub> | Which sgRNA scaffolds has this workbench sourced, for which nucleases, from which publication? |
@@ -1040,7 +1053,7 @@ _Probe sets for FISH, HCR v3.0, padlock, MERFISH and Xenium panels, screened for
 
 <a id="chromatogram"></a>
 <details>
-<summary><b>Sanger traces</b> · 14 tools · `https://cadette.by-pm.workers.dev/mcp/chromatogram`</summary>
+<summary><b>Sanger traces</b> · 15 tools · `https://cadette.by-pm.workers.dev/mcp/chromatogram`</summary>
 
 _Read the chromatogram: trim, re-call bases and mixed bases, build a contig or consensus, find indels, and measure base editing._
 
@@ -1048,6 +1061,7 @@ _Read the chromatogram: trim, re-call bases and mixed bases, build a contig or c
 |---|---|
 | **Adopt trace calls** <br><sub>[`adopt_trace_calls`](docs/tools/sequencing.md#adopt_trace_calls)</sub> | Replace the open read's calls with TraceTuner's. |
 | **Assemble sanger contig** <br><sub>[`assemble_sanger_contig`](docs/tools/cloning.md#assemble_sanger_contig)</sub> | What contig do these forward and reverse Sanger reads of one amplicon make, and where does each read disagree with it? |
+| **Assemble sanger pool** <br><sub>[`assemble_sanger_pool`](docs/tools/cloning.md#assemble_sanger_pool)</sub> | Which of these Sanger reads come from the same molecule, which strand is each on, and what contig does each set make? |
 | **Call bases from trace** <br><sub>[`call_bases_from_trace`](docs/tools/sequencing.md#call_bases_from_trace)</sub> | What bases does the signal call, independent of the instrument's calls? |
 | **Call mixed bases from trace** <br><sub>[`call_mixed_bases_from_trace`](docs/tools/sequencing.md#call_mixed_bases_from_trace)</sub> | Where does a second allele sit under the primary call? |
 | **Consensus from traces** <br><sub>[`consensus_from_traces`](docs/tools/sequencing.md#consensus_from_traces)</sub> | What is the consensus of these one or two reads? |
@@ -1065,15 +1079,18 @@ _Read the chromatogram: trim, re-call bases and mixed bases, build a contig or c
 
 <a id="splicecraft"></a>
 <details>
-<summary><b>Clone verification</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/splicecraft`</summary>
+<summary><b>Clone verification</b> · 9 tools · `https://cadette.by-pm.workers.dev/mcp/splicecraft`</summary>
 
 _Verify a clone against its design read by read, tell a bad clone from a bad run, and classify the parts of a Golden Gate grammar._
 
 | Tool | Use it to answer |
 |---|---|
 | **Align read** <br><sub>[`align_read`](docs/tools/phylo.md#align_read)</sub> | How does one sequencing read align to the reference, as two gapped rows? |
+| **Certify construct** <br><sub>[`certify_construct`](docs/tools/sequencing.md#certify_construct)</sub> | Do these sequencing reads show that this construct is the one on the map, base by base? |
 | **Classify grammar part** <br><sub>[`classify_grammar_part`](docs/tools/cloning.md#classify_grammar_part)</sub> | Which Golden Braid, MoClo or Yeast ToolKit grammar, position and level does this record represent? |
 | **Notebook cross refs** <br><sub>[`notebook_cross_refs`](docs/tools/data.md#notebook_cross_refs)</sub> | Which plasmids, actions and gels does a notebook entry refer to? |
+| **Plan colony screen** <br><sub>[`plan_colony_screen`](docs/tools/cloning.md#plan_colony_screen)</sub> | Which PCR or digest, read on which gel, tells a correct clone from every wrong one this cloning can make? |
+| **Plan primer walk** <br><sub>[`plan_primer_walk`](docs/tools/sequencing.md#plan_primer_walk)</sub> | Which sequencing reactions, with which primers, read every base of this construct that is still open? |
 | **Read sequencing QC** <br><sub>[`read_sequencing_qc`](docs/tools/sequencing.md#read_sequencing_qc)</sub> | Is a disappointing read the clone's fault or the run's, from the provider's coverage table or summary? |
 | **Verify construct** <br><sub>[`verify_construct`](docs/tools/sequencing.md#verify_construct)</sub> | Where does the sequencing result differ from the designed construct, and what does each difference land in? |
 | **Verify read** <br><sub>[`verify_read`](docs/tools/sequencing.md#verify_read)</sub> | Does a sequencing read verify the reference, and which differences does it show? |
@@ -1542,7 +1559,7 @@ _From FCS to answer: QC, compensation and spectral unmixing (autofluorescence in
 
 <a id="bench"></a>
 <details>
-<summary><b>Bench calculations</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/bench`</summary>
+<summary><b>Bench calculations</b> · 6 tools · `https://cadette.by-pm.workers.dev/mcp/bench`</summary>
 
 _Dilutions, serial dilutions, mass to moles and copies, master mixes, and buffers with their pH at your temperature._
 
@@ -1551,6 +1568,7 @@ _Dilutions, serial dilutions, mass to moles and copies, master mixes, and buffer
 | **Convert mass moles** <br><sub>[`convert_mass_moles`](docs/tools/amplify.md#convert_mass_moles)</sub> | How many picomoles, or how many copies, is this much of this molecule? |
 | **Plan buffer** <br><sub>[`plan_buffer`](docs/tools/amplify.md#plan_buffer)</sub> | How do I make this buffer, and what pH will it read at the temperature I use it at? |
 | **Plan master mix** <br><sub>[`plan_master_mix`](docs/tools/amplify.md#plan_master_mix)</sub> | How much of each reagent goes into a master mix for this many reactions? |
+| **Plan reaction setup sheet** <br><sub>[`plan_reaction_setup_sheet`](docs/tools/chem.md#plan_reaction_setup_sheet)</sub> | What do I pipette, in what order, to set this build up at the bench? |
 | **Plan serial dilution** <br><sub>[`plan_serial_dilution`](docs/tools/amplify.md#plan_serial_dilution)</sub> | How do I make a dilution series from this stock? |
 | **Solve dilution** <br><sub>[`solve_dilution`](docs/tools/amplify.md#solve_dilution)</sub> | How much stock, diluent or final concentration does a dilution need? |
 
@@ -1651,6 +1669,82 @@ _Bring records into a call: the bundled samples, the files you sent, and what ea
 | Tool | Use it to answer |
 |---|---|
 | **List samples** <br><sub>[`list_samples`](docs/tools/data.md#list_samples)</sub> | Which bundled sample files can a project start from? |
+
+</details>
+
+#### ➕ More
+
+<a id="clone-picks"></a>
+<details>
+<summary><b>Clone picks</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/clone-picks`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Pick edited clones** <br><sub>[`pick_edited_clones`](docs/tools/sequencing.md#pick_edited_clones)</sub> | Which of these edited clones should be carried forward, and which discarded or read again? |
+
+</details>
+
+<a id="design-check"></a>
+<details>
+<summary><b>Design check</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/design-check`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Check design** <br><sub>[`check_design`](docs/tools/cloning.md#check_design)</sub> | Should this construct, assembly or primer set go to the bench, and what exactly would I change so it can? |
+
+</details>
+
+<a id="genome-comparison"></a>
+<details>
+<summary><b>Genome comparison</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/genome-comparison`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Compare genomes** <br><sub>[`compare_genomes`](docs/tools/analyze.md#compare_genomes)</sub> | Which stretches and genes do these genomes share, which are inverted or missing, and which genomes are most alike? |
+
+</details>
+
+<a id="immune-repertoire"></a>
+<details>
+<summary><b>Immune repertoire</b> · 5 tools · `https://cadette.by-pm.workers.dev/mcp/immune-repertoire`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Assign vdj** <br><sub>[`assign_vdj`](docs/tools/analyze.md#assign_vdj)</sub> | Which germline V, D and J genes did this read rearrange, where are its framework and CDR regions, and is it productive? |
+| **Define clones** <br><sub>[`define_clones`](docs/tools/analyze.md#define_clones)</sub> | Which of these rearrangements descend from the same original V(D)J recombination, and at what distance was that decided? |
+| **Lineage tree** <br><sub>[`lineage_tree`](docs/tools/phylo.md#lineage_tree)</sub> | Within this clone, which sequence gave rise to which, and how many mutations lie on each branch? |
+| **Repertoire diversity** <br><sub>[`repertoire_diversity`](docs/tools/analyze.md#repertoire_diversity)</sub> | How diverse is this repertoire, how completely was it sampled, and which germline genes does it use? |
+| **Repertoire mutations** <br><sub>[`repertoire_mutations`](docs/tools/analyze.md#repertoire_mutations)</sub> | How much somatic hypermutation does each read carry against its germline, and is it replacing amino acids or silent? |
+
+</details>
+
+<a id="strain-archive"></a>
+<details>
+<summary><b>Strain archive</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/strain-archive`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Plan glycerol stock** <br><sub>[`plan_glycerol_stock`](docs/tools/cloning.md#plan_glycerol_stock)</sub> | What do I grow, what do I mix it with, where does the vial go, and what does the log say it rests on? |
+
+</details>
+
+<a id="transformation"></a>
+<details>
+<summary><b>Transformation</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/transformation`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Plan transformation selection** <br><sub>[`plan_transformation_selection`](docs/tools/cloning.md#plan_transformation_selection)</sub> | Which plates do I pour, how much do I spread on them, and what do I plate beside them? |
+
+</details>
+
+<a id="variant-shortlist"></a>
+<details>
+<summary><b>Variant shortlist</b> · 1 tools · `https://cadette.by-pm.workers.dev/mcp/variant-shortlist`</summary>
+
+| Tool | Use it to answer |
+|---|---|
+| **Shortlist cohort variants** <br><sub>[`shortlist_cohort_variants`](docs/tools/variants.md#shortlist_cohort_variants)</sub> | Which calls in this cohort are worth bench time, what does each one rest on, and what experiment would settle it? |
 
 </details>
 

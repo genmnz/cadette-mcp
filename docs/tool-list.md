@@ -1,6 +1,6 @@
 # Every tool, as plain text
 
-All **469** tools `tools/list` serves, each once, as `name: what it answers`, for pasting into a form or a prompt. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. Arguments and outputs: [tool reference](tools/README.md).
+All **493** tools `tools/list` serves, each once, as `name: what it answers`, for pasting into a form or a prompt. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. Arguments and outputs: [tool reference](tools/README.md).
 
 ## Novelty discovery
 
@@ -160,6 +160,7 @@ digest_fragments: Which fragments, with which ends, does a digest of this molecu
 digest_reaction_conditions: Which buffer, temperature, cofactors and heat inactivation does a digest with these enzymes need, by NEB's own data?
 find_restriction_sites: Where do these enzymes cut this molecule, on which strand, and what end does each cut leave?
 find_star_sites: Where else could these enzymes cut this molecule under star conditions, by REBASE's star-activity list and its one-base rule?
+plan_diagnostic_digest: Which digest shows whether this clone is the right one, and what will I see if it is not?
 read_gel_image: What sizes are the bands on this gel photograph, and do they match the digest planned?
 run_gel_lane: Which bands, and in which DNA form, does a ladder, plasmid, digest or PCR lane of this molecule give?
 run_gel_plate: Where does each band run on this agarose gel, lane by lane?
@@ -226,6 +227,7 @@ apply_feature_file: Which features from this GTF land on the record, and which d
 ## Construct provenance
 
 ```text
+assemble_construct_dossier: What is the complete, evidenced record of this construct, and what is missing from it?
 compare_constructions: Were these two constructs built the same way, step by step?
 export_construction_record: Write this construct's recorded build as the document named.
 get_construction_history: What was this construct built from, by which recorded operations?
@@ -236,6 +238,7 @@ history_protocol: What numbered bench protocol does a construct's build history 
 
 ```text
 build_addgene_deposit: Fill Addgene's deposit spreadsheet from this record.
+build_deposit_pack: What does Addgene need to accept this construct, and what is still missing?
 build_ena_submission: What flat file and manifest does ENA's Webin-CLI take for this record, and what would its validator refuse?
 build_genbank_submission: What submission set (fasta with source modifiers and a feature table) does NCBI's table2asn take for this record, and what had to be refused or migrated?
 export_map_svg: What does this molecule's map look like as a publication figure, circular or linear?
@@ -244,6 +247,7 @@ export_map_svg: What does this molecule's map look like as a publication figure,
 ## Primer design
 
 ```text
+build_oligo_order_pack: What exactly do I upload to order these oligos, and what in the design cannot be ordered as it stands?
 check_primer_specificity: Do these primer pairs make products off their template, and which pair ranks best by it?
 design_bisulfite_primers: Which BSP or MSP primers work on the bisulfite-converted strands, and where are the CpG islands?
 design_codehop: Which hybrid degenerate-core primers does a block of aligned protein give, for homologues too diverged for nucleotide design?
@@ -295,6 +299,7 @@ normalize_across_runs: How much is each target changed against the controls, onc
 plan_qpcr_standards: What DNA do I order as the standard for this assay, and how do I dilute it to known copies per reaction?
 propagate_uncertainty: How uncertain is a reported qPCR quantity, given the uncertainty of each measurement in it, and which measurement contributes most?
 quantify_dpcr: What is the absolute concentration of a target from digital PCR partition counts, with a confidence interval?
+quantify_pcr_for_publication: Which of these qPCR and digital PCR results can be published, with what uncertainty, and what must be reported with them?
 rank_reference_genes: Which candidate reference genes are most stable on this plate, by geNorm, NormFinder, BestKeeper, comparative delta-Ct and their consensus?
 read_eds_run: What run, plate, dyes and amplification curves does this QuantStudio .eds hold?
 read_rdml_run: What does an RDML export hold, and what are one run's curves, Cq values, melts and partition counts as tables?
@@ -318,6 +323,7 @@ crispr_quantify_edits: How much of the edited population carries which indels, f
 crispr_score_deephf: What knockout efficiency does DeepHF predict for each guide under this nuclease and promoter?
 crispr_score_deepspcas9: What indel frequency does DeepSpCas9 predict for each 30-nt context?
 crispr_score_rule_set_3: What does Rule Set 3 predict for each guide, under the tracrRNA it will be expressed with?
+design_knock_in_donor: What exact molecule do I order to make this edit by homology-directed repair, and will the vendor make it?
 find_crispr_spacer_targets: Which phages, plasmids or host loci do this genome's CRISPR spacers target, and what motif flanks the protospacers?
 fold_guide: Does a spacer base-pair into its sgRNA scaffold, and what does the whole guide RNA fold into?
 list_sgrna_scaffolds: Which sgRNA scaffolds has this workbench sourced, for which nucleases, from which publication?
@@ -435,6 +441,7 @@ design_xenium_probes: Which 40 nt targets of this transcript meet 10x's Xenium c
 ```text
 adopt_trace_calls: Replace the open read's calls with TraceTuner's.
 assemble_sanger_contig: What contig do these forward and reverse Sanger reads of one amplicon make, and where does each read disagree with it?
+assemble_sanger_pool: Which of these Sanger reads come from the same molecule, which strand is each on, and what contig does each set make?
 call_bases_from_trace: What bases does the signal call, independent of the instrument's calls?
 call_mixed_bases_from_trace: Where does a second allele sit under the primary call?
 consensus_from_traces: What is the consensus of these one or two reads?
@@ -453,8 +460,11 @@ trim_trace: Where should this read's low-quality ends be cut, by the method name
 
 ```text
 align_read: How does one sequencing read align to the reference, as two gapped rows?
+certify_construct: Do these sequencing reads show that this construct is the one on the map, base by base?
 classify_grammar_part: Which Golden Braid, MoClo or Yeast ToolKit grammar, position and level does this record represent?
 notebook_cross_refs: Which plasmids, actions and gels does a notebook entry refer to?
+plan_colony_screen: Which PCR or digest, read on which gel, tells a correct clone from every wrong one this cloning can make?
+plan_primer_walk: Which sequencing reactions, with which primers, read every base of this construct that is still open?
 read_sequencing_qc: Is a disappointing read the clone's fault or the run's, from the provider's coverage table or summary?
 verify_construct: Where does the sequencing result differ from the designed construct, and what does each difference land in?
 verify_read: Does a sequencing read verify the reference, and which differences does it show?
@@ -762,6 +772,7 @@ test_cytometry_spatial_interactions: Which cell types sit next to each other mor
 convert_mass_moles: How many picomoles, or how many copies, is this much of this molecule?
 plan_buffer: How do I make this buffer, and what pH will it read at the temperature I use it at?
 plan_master_mix: How much of each reagent goes into a master mix for this many reactions?
+plan_reaction_setup_sheet: What do I pipette, in what order, to set this build up at the bench?
 plan_serial_dilution: How do I make a dilution series from this stock?
 solve_dilution: How much stock, diluent or final concentration does a dilution need?
 ```
@@ -826,6 +837,52 @@ draw_tree: What does this tree look like as a figure?
 list_samples: Which bundled sample files can a project start from?
 ```
 
+## Clone picks
+
+```text
+pick_edited_clones: Which of these edited clones should be carried forward, and which discarded or read again?
+```
+
+## Design check
+
+```text
+check_design: Should this construct, assembly or primer set go to the bench, and what exactly would I change so it can?
+```
+
+## Genome comparison
+
+```text
+compare_genomes: Which stretches and genes do these genomes share, which are inverted or missing, and which genomes are most alike?
+```
+
+## Immune repertoire
+
+```text
+assign_vdj: Which germline V, D and J genes did this read rearrange, where are its framework and CDR regions, and is it productive?
+define_clones: Which of these rearrangements descend from the same original V(D)J recombination, and at what distance was that decided?
+lineage_tree: Within this clone, which sequence gave rise to which, and how many mutations lie on each branch?
+repertoire_diversity: How diverse is this repertoire, how completely was it sampled, and which germline genes does it use?
+repertoire_mutations: How much somatic hypermutation does each read carry against its germline, and is it replacing amino acids or silent?
+```
+
+## Strain archive
+
+```text
+plan_glycerol_stock: What do I grow, what do I mix it with, where does the vial go, and what does the log say it rests on?
+```
+
+## Transformation
+
+```text
+plan_transformation_selection: Which plates do I pour, how much do I spread on them, and what do I plate beside them?
+```
+
+## Variant shortlist
+
+```text
+shortlist_cohort_variants: Which calls in this cohort are worth bench time, what does each one rest on, and what experiment would settle it?
+```
+
 ## Session and server helpers
 
 ```text
@@ -835,8 +892,10 @@ describe_tools: The full description of each named tool: what it computes, its m
 get_open_record: Which record is open in the editor?
 get_selection: What is the region selected on the canvas, as a record?
 list_library: Which sequence documents does the project hold?
+list_protocols: Which whole pieces of work can be run in one call, and what does each one hand back?
 list_traces: Which Sanger trace files does this project hold?
 load_record: What does a named project document hold, as a record?
 pick_first: Which branch of a conditional pipeline actually ran?
 plan_next_tools: Which tools can run on what this run produced, what would each add, and what is the shortest chain to the output I want?
+run_protocol: What does this whole protocol produce on the record, as files, and what did each step do?
 ```

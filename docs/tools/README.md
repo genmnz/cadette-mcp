@@ -1,26 +1,26 @@
 # Tool reference
 
-`tools/list` serves **469** tools; this reference documents **468** of them, all but `describe_tools`, which the [protocol guide](../protocol.md) covers instead. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. Read [the protocol guide](../protocol.md) first: it explains the arguments every tool shares.
+`tools/list` serves **493** tools; this reference documents **492** of them, all but `describe_tools`, which the [protocol guide](../protocol.md) covers instead. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. Read [the protocol guide](../protocol.md) first: it explains the arguments every tool shares.
 
 ## Sections
 
 | Section | Tools | Covers |
 |---|---|---|
-| [🧬 Cloning & assembly](cloning.md) | 41 | Digests, ligations, Gibson, Golden Gate, Gateway-style recombination, part grammars and assembly planning. |
+| [🧬 Cloning & assembly](cloning.md) | 49 | Digests, ligations, Gibson, Golden Gate, Gateway-style recombination, part grammars and assembly planning. |
 | [🔥 PCR, primers & thermocycling](amplify.md) | 16 | Primer design for every kind of PCR, melting temperatures and reaction simulation. |
 | [✂️ CRISPR & genome editing](crispr.md) | 25 | Guide design and scoring, off-targets, screens, and editing outcomes measured from traces. |
-| [📈 Sanger, sequencing & verification](sequencing.md) | 37 | Trace reading, base calling, construct verification, read QC and alignment to a reference. |
+| [📈 Sanger, sequencing & verification](sequencing.md) | 40 | Trace reading, base calling, construct verification, read QC and alignment to a reference. |
 | [🧪 qPCR & digital PCR](qpcr.md) | 14 | Amplification and melt curves, RDML runs, droplet gating, uncertainty and relative quantification. |
-| [🎛️ Design & expression](design.md) | 54 | Codon optimisation, RBS and operons, probes, barcodes, genetic circuits and annotation. |
-| [🌳 Alignment & phylogenetics](phylo.md) | 24 | Pairwise and multiple alignment, dot plots, model selection, trees and tree comparison. |
-| [🧫 Genomics, variants & copy number](variants.md) | 28 | Variant calls, copy-number segmentation, LOH and mosaicism, genome regions. |
+| [🎛️ Design & expression](design.md) | 55 | Codon optimisation, RBS and operons, probes, barcodes, genetic circuits and annotation. |
+| [🌳 Alignment & phylogenetics](phylo.md) | 25 | Pairwise and multiple alignment, dot plots, model selection, trees and tree comparison. |
+| [🧫 Genomics, variants & copy number](variants.md) | 29 | Variant calls, copy-number segmentation, LOH and mosaicism, genome regions. |
 | [🧩 Proteins, domains & proteomics](protein.md) | 30 | Domains and motifs, residue sites, protein properties and peptide evidence. |
-| [⚗️ Cheminformatics](chem.md) | 16 | Molecules, conformers, scaffolds, reactions, chemical space and library screening. |
+| [⚗️ Cheminformatics](chem.md) | 17 | Molecules, conformers, scaffolds, reactions, chemical space and library screening. |
 | [🔬 Expression & hypothesis testing](discovery.md) | 16 | Differential expression, gene-set enrichment and falsification-tested discovery programmes. |
 | [🗄️ Public databases & records](data.md) | 28 | Search and fetch from NCBI, EMBL-EBI, UCSC, UniProt and more, then hand the record to any tool. |
-| [📊 Sequence analysis](analyze.md) | 116 | Everything else a bench scientist asks of a sequence. |
-| [🔗 Pipelines & lab records](pipelines.md) | 14 | Chain tools into reproducible workflows, export records, keep lab notes. |
-| [🖥️ Workbench state](workspace.md) | 9 | Tools that read or write the open project inside the Cadette workbench. Over this stateless endpoint there is no open project, so they matter only to the in-app assistant. |
+| [📊 Sequence analysis](analyze.md) | 122 | Everything else a bench scientist asks of a sequence. |
+| [🔗 Pipelines & lab records](pipelines.md) | 15 | Chain tools into reproducible workflows, export records, keep lab notes. |
+| [🖥️ Workbench state](workspace.md) | 11 | Tools that read or write the open project inside the Cadette workbench. Over this stateless endpoint there is no open project, so they matter only to the in-app assistant. |
 
 ## A–Z
 
@@ -56,13 +56,16 @@
 | [`antibody_position_frequencies`](protein.md#antibody_position_frequencies) | Antibody position frequencies | 🧩 Proteins, domains & proteomics |
 | [`apply_feature_file`](data.md#apply_feature_file) | Apply feature file | 🗄️ Public databases & records |
 | [`apply_variant_call`](variants.md#apply_variant_call) | Apply variant call | 🧫 Genomics, variants & copy number |
+| [`assemble_construct_dossier`](cloning.md#assemble_construct_dossier) | Assemble construct dossier | 🧬 Cloning & assembly |
 | [`assemble_index_oligos`](cloning.md#assemble_index_oligos) | Assemble index oligos | 🧬 Cloning & assembly |
 | [`assemble_multiple_inserts`](cloning.md#assemble_multiple_inserts) | Assemble multiple inserts | 🧬 Cloning & assembly |
 | [`assemble_operon`](cloning.md#assemble_operon) | Assemble operon | 🧬 Cloning & assembly |
 | [`assemble_reads`](cloning.md#assemble_reads) | Assemble reads | 🧬 Cloning & assembly |
 | [`assemble_sanger_contig`](cloning.md#assemble_sanger_contig) | Assemble sanger contig | 🧬 Cloning & assembly |
+| [`assemble_sanger_pool`](cloning.md#assemble_sanger_pool) | Assemble sanger pool | 🧬 Cloning & assembly |
 | [`assembly_plan_simulate`](cloning.md#assembly_plan_simulate) | Assembly plan simulate | 🧬 Cloning & assembly |
 | [`assess_small_molecule`](chem.md#assess_small_molecule) | Assess small molecule | ⚗️ Cheminformatics |
+| [`assign_vdj`](analyze.md#assign_vdj) | Assign vdj | 📊 Sequence analysis |
 | [`audit_barcodes`](design.md#audit_barcodes) | Audit barcodes | 🎛️ Design & expression |
 | [`audit_cds_annotations`](design.md#audit_cds_annotations) | Audit CDS annotations | 🎛️ Design & expression |
 | [`auto_annotate`](design.md#auto_annotate) | Auto annotate | 🎛️ Design & expression |
@@ -80,8 +83,10 @@
 | [`build_blast_hit_tree`](phylo.md#build_blast_hit_tree) | Build BLAST hit tree | 🌳 Alignment & phylogenetics |
 | [`build_cgmlst_scheme`](analyze.md#build_cgmlst_scheme) | Build cgMLST scheme | 📊 Sequence analysis |
 | [`build_codon_table_from_cds`](design.md#build_codon_table_from_cds) | Build codon table from CDS | 🎛️ Design & expression |
+| [`build_deposit_pack`](pipelines.md#build_deposit_pack) | Build deposit pack | 🔗 Pipelines & lab records |
 | [`build_ena_submission`](design.md#build_ena_submission) | Build ENA submission | 🎛️ Design & expression |
 | [`build_genbank_submission`](design.md#build_genbank_submission) | Build GenBank submission | 🎛️ Design & expression |
+| [`build_oligo_order_pack`](cloning.md#build_oligo_order_pack) | Build oligo order pack | 🧬 Cloning & assembly |
 | [`build_tree`](phylo.md#build_tree) | Build tree | 🌳 Alignment & phylogenetics |
 | [`calculate_power`](design.md#calculate_power) | Calculate power | 🎛️ Design & expression |
 | [`calculate_rnaseq_power`](design.md#calculate_rnaseq_power) | Calculate rnaseq power | 🎛️ Design & expression |
@@ -95,10 +100,12 @@
 | [`call_rna_editing`](sequencing.md#call_rna_editing) | Call RNA editing | 📈 Sanger, sequencing & verification |
 | [`cancel_research_run`](data.md#cancel_research_run) | Cancel research run | 🗄️ Public databases & records |
 | [`canonical_tautomer`](chem.md#canonical_tautomer) | Canonical tautomer | ⚗️ Cheminformatics |
+| [`certify_construct`](sequencing.md#certify_construct) | Certify construct | 📈 Sanger, sequencing & verification |
 | [`characterize_gate_response`](analyze.md#characterize_gate_response) | Characterize Gate response | 📊 Sequence analysis |
 | [`check_assay_decay`](analyze.md#check_assay_decay) | Check assay decay | 📊 Sequence analysis |
 | [`check_color_balance`](design.md#check_color_balance) | Check color balance | 🎛️ Design & expression |
 | [`check_demultiplex_tolerance`](design.md#check_demultiplex_tolerance) | Check demultiplex tolerance | 🎛️ Design & expression |
+| [`check_design`](cloning.md#check_design) | Check design | 🧬 Cloning & assembly |
 | [`check_flow_cytometry_quality`](analyze.md#check_flow_cytometry_quality) | Check flow cytometry quality | 📊 Sequence analysis |
 | [`check_golden_gate_parts`](cloning.md#check_golden_gate_parts) | Check Golden Gate parts | 🧬 Cloning & assembly |
 | [`check_index_pool`](design.md#check_index_pool) | Check index pool | 🎛️ Design & expression |
@@ -131,6 +138,7 @@
 | [`compare_antibodies`](analyze.md#compare_antibodies) | Compare antibodies | 📊 Sequence analysis |
 | [`compare_constructions`](pipelines.md#compare_constructions) | Compare constructions | 🔗 Pipelines & lab records |
 | [`compare_flow_cytometry_populations`](variants.md#compare_flow_cytometry_populations) | Compare flow cytometry populations | 🧫 Genomics, variants & copy number |
+| [`compare_genomes`](analyze.md#compare_genomes) | Compare genomes | 📊 Sequence analysis |
 | [`compare_interfaces`](analyze.md#compare_interfaces) | Compare interfaces | 📊 Sequence analysis |
 | [`compare_metabolite_groups`](analyze.md#compare_metabolite_groups) | Compare metabolite groups | 📊 Sequence analysis |
 | [`compare_microscopy_images`](analyze.md#compare_microscopy_images) | Compare microscopy images | 📊 Sequence analysis |
@@ -165,6 +173,7 @@
 | [`crispr_score_rule_set_3`](crispr.md#crispr_score_rule_set_3) | CRISPR score rule set 3 | ✂️ CRISPR & genome editing |
 | [`debarcode_mass_cytometry`](design.md#debarcode_mass_cytometry) | Debarcode mass cytometry | 🎛️ Design & expression |
 | [`decompose_r_groups`](chem.md#decompose_r_groups) | Decompose r groups | ⚗️ Cheminformatics |
+| [`define_clones`](analyze.md#define_clones) | Define clones | 📊 Sequence analysis |
 | [`delta_blast_smart`](protein.md#delta_blast_smart) | DELTA BLAST SMART | 🧩 Proteins, domains & proteomics |
 | [`demultiplex_reads`](sequencing.md#demultiplex_reads) | Demultiplex reads | 📈 Sanger, sequencing & verification |
 | [`describe_discovery_corpus`](discovery.md#describe_discovery_corpus) | Describe discovery corpus | 🔬 Expression & hypothesis testing |
@@ -186,6 +195,7 @@
 | [`design_hcr_probes`](design.md#design_hcr_probes) | Design HCR probes | 🎛️ Design & expression |
 | [`design_indel_primers`](crispr.md#design_indel_primers) | Design indel primers | ✂️ CRISPR & genome editing |
 | [`design_ish_probes`](design.md#design_ish_probes) | Design ish probes | 🎛️ Design & expression |
+| [`design_knock_in_donor`](design.md#design_knock_in_donor) | Design knock in donor | 🎛️ Design & expression |
 | [`design_knockout_package`](design.md#design_knockout_package) | Design knockout package | 🎛️ Design & expression |
 | [`design_lamp_primers`](amplify.md#design_lamp_primers) | Design LAMP primers | 🔥 PCR, primers & thermocycling |
 | [`design_ligation_independent_primers`](cloning.md#design_ligation_independent_primers) | Design ligation independent primers | 🧬 Cloning & assembly |
@@ -318,9 +328,11 @@
 | [`jackhmmer`](analyze.md#jackhmmer) | Jackhmmer | 📊 Sequence analysis |
 | [`ligate_fragments`](cloning.md#ligate_fragments) | Ligate fragments | 🧬 Cloning & assembly |
 | [`ligation_independent_clone`](cloning.md#ligation_independent_clone) | Ligation independent clone | 🧬 Cloning & assembly |
+| [`lineage_tree`](phylo.md#lineage_tree) | Lineage tree | 🌳 Alignment & phylogenetics |
 | [`linkage_disequilibrium`](analyze.md#linkage_disequilibrium) | Linkage disequilibrium | 📊 Sequence analysis |
 | [`list_databases`](data.md#list_databases) | List databases | 🗄️ Public databases & records |
 | [`list_library`](workspace.md#list_library) | List library | 🖥️ Workbench state |
+| [`list_protocols`](workspace.md#list_protocols) | List protocols | 🖥️ Workbench state |
 | [`list_research_runs`](data.md#list_research_runs) | List research runs | 🗄️ Public databases & records |
 | [`list_samples`](data.md#list_samples) | List samples | 🗄️ Public databases & records |
 | [`list_sgrna_scaffolds`](crispr.md#list_sgrna_scaffolds) | List sgRNA scaffolds | ✂️ CRISPR & genome editing |
@@ -363,16 +375,23 @@
 | [`phase_from_tagged_reads`](sequencing.md#phase_from_tagged_reads) | Phase from tagged reads | 📈 Sanger, sequencing & verification |
 | [`phase_haplotypes`](sequencing.md#phase_haplotypes) | Phase haplotypes | 📈 Sanger, sequencing & verification |
 | [`phase_polyploid_haplotypes`](sequencing.md#phase_polyploid_haplotypes) | Phase polyploid haplotypes | 📈 Sanger, sequencing & verification |
+| [`pick_edited_clones`](sequencing.md#pick_edited_clones) | Pick edited clones | 📈 Sanger, sequencing & verification |
 | [`pick_first`](workspace.md#pick_first) | Pick first | 🖥️ Workbench state |
 | [`place_peptides_on_record`](crispr.md#place_peptides_on_record) | Place peptides on record | ✂️ CRISPR & genome editing |
 | [`place_sites_on_structure`](analyze.md#place_sites_on_structure) | Place sites on structure | 📊 Sequence analysis |
 | [`plan_buffer`](amplify.md#plan_buffer) | Plan buffer | 🔥 PCR, primers & thermocycling |
+| [`plan_colony_screen`](cloning.md#plan_colony_screen) | Plan colony screen | 🧬 Cloning & assembly |
+| [`plan_diagnostic_digest`](cloning.md#plan_diagnostic_digest) | Plan diagnostic digest | 🧬 Cloning & assembly |
+| [`plan_glycerol_stock`](cloning.md#plan_glycerol_stock) | Plan glycerol stock | 🧬 Cloning & assembly |
 | [`plan_master_mix`](amplify.md#plan_master_mix) | Plan master mix | 🔥 PCR, primers & thermocycling |
 | [`plan_next_tools`](workspace.md#plan_next_tools) | Plan next tools | 🖥️ Workbench state |
+| [`plan_primer_walk`](sequencing.md#plan_primer_walk) | Plan primer walk | 📈 Sanger, sequencing & verification |
 | [`plan_qpcr_standards`](qpcr.md#plan_qpcr_standards) | Plan qPCR standards | 🧪 qPCR & digital PCR |
+| [`plan_reaction_setup_sheet`](chem.md#plan_reaction_setup_sheet) | Plan reaction setup sheet | ⚗️ Cheminformatics |
 | [`plan_rnaseq_experiment`](pipelines.md#plan_rnaseq_experiment) | Plan rnaseq experiment | 🔗 Pipelines & lab records |
 | [`plan_serial_dilution`](amplify.md#plan_serial_dilution) | Plan serial dilution | 🔥 PCR, primers & thermocycling |
 | [`plan_thermocycler_program`](cloning.md#plan_thermocycler_program) | Plan thermocycler program | 🧬 Cloning & assembly |
+| [`plan_transformation_selection`](cloning.md#plan_transformation_selection) | Plan transformation selection | 🧬 Cloning & assembly |
 | [`population_ancestry`](variants.md#population_ancestry) | Population ancestry | 🧫 Genomics, variants & copy number |
 | [`population_diversity`](variants.md#population_diversity) | Population diversity | 🧫 Genomics, variants & copy number |
 | [`population_fst`](variants.md#population_fst) | Population Fst | 🧫 Genomics, variants & copy number |
@@ -391,6 +410,7 @@
 | [`protein_signal_peptide`](crispr.md#protein_signal_peptide) | Protein signal peptide | ✂️ CRISPR & genome editing |
 | [`quantify_base_editing`](crispr.md#quantify_base_editing) | Quantify base editing | ✂️ CRISPR & genome editing |
 | [`quantify_dpcr`](qpcr.md#quantify_dpcr) | Quantify dPCR | 🧪 qPCR & digital PCR |
+| [`quantify_pcr_for_publication`](analyze.md#quantify_pcr_for_publication) | Quantify PCR for publication | 📊 Sequence analysis |
 | [`quantify_reporters`](pipelines.md#quantify_reporters) | Quantify reporters | 🔗 Pipelines & lab records |
 | [`quantify_standard_curve`](analyze.md#quantify_standard_curve) | Quantify standard curve | 📊 Sequence analysis |
 | [`query_database`](data.md#query_database) | Query database | 🗄️ Public databases & records |
@@ -413,6 +433,8 @@
 | [`record_composition`](analyze.md#record_composition) | Record composition | 📊 Sequence analysis |
 | [`relative_expression`](analyze.md#relative_expression) | Relative expression | 📊 Sequence analysis |
 | [`remove_phasing`](sequencing.md#remove_phasing) | Remove phasing | 📈 Sanger, sequencing & verification |
+| [`repertoire_diversity`](analyze.md#repertoire_diversity) | Repertoire diversity | 📊 Sequence analysis |
+| [`repertoire_mutations`](analyze.md#repertoire_mutations) | Repertoire mutations | 📊 Sequence analysis |
 | [`research_run_status`](data.md#research_run_status) | Research run status | 🗄️ Public databases & records |
 | [`resolve_gene_sets`](discovery.md#resolve_gene_sets) | Resolve gene sets | 🔬 Expression & hypothesis testing |
 | [`restore_trace_file_calls`](sequencing.md#restore_trace_file_calls) | Restore trace file calls | 📈 Sanger, sequencing & verification |
@@ -425,6 +447,7 @@
 | [`run_discovery_programme`](discovery.md#run_discovery_programme) | Run discovery programme | 🔬 Expression & hypothesis testing |
 | [`run_gel_lane`](cloning.md#run_gel_lane) | Run gel lane | 🧬 Cloning & assembly |
 | [`run_gel_plate`](cloning.md#run_gel_plate) | Run gel plate | 🧬 Cloning & assembly |
+| [`run_protocol`](workspace.md#run_protocol) | Run protocol | 🖥️ Workbench state |
 | [`run_workflow`](pipelines.md#run_workflow) | Run workflow | 🔗 Pipelines & lab records |
 | [`scaffold_network`](chem.md#scaffold_network) | Scaffold network | ⚗️ Cheminformatics |
 | [`scan_g_quadruplexes`](analyze.md#scan_g_quadruplexes) | Scan g quadruplexes | 📊 Sequence analysis |
@@ -459,6 +482,7 @@
 | [`search_spectra`](data.md#search_spectra) | Search spectra | 🗄️ Public databases & records |
 | [`select_reference_genes`](analyze.md#select_reference_genes) | Select reference genes | 📊 Sequence analysis |
 | [`select_substitution_model`](phylo.md#select_substitution_model) | Select substitution model | 🌳 Alignment & phylogenetics |
+| [`shortlist_cohort_variants`](variants.md#shortlist_cohort_variants) | Shortlist cohort variants | 🧫 Genomics, variants & copy number |
 | [`simulate_origami_oxdna`](design.md#simulate_origami_oxdna) | Simulate origami oxDNA | 🎛️ Design & expression |
 | [`simulate_rnaseq_power`](design.md#simulate_rnaseq_power) | Simulate rnaseq power | 🎛️ Design & expression |
 | [`simulate_taqman_curve`](qpcr.md#simulate_taqman_curve) | Simulate TaqMan curve | 🧪 qPCR & digital PCR |

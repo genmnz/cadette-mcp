@@ -2,7 +2,7 @@
 
 _Codon optimisation, RBS and operons, probes, barcodes, genetic circuits and annotation._
 
-54 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+55 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -40,6 +40,7 @@ _Codon optimisation, RBS and operons, probes, barcodes, genetic circuits and ann
 | [`design_genetic_circuit`](#design_genetic_circuit) | Which characterised repressor gates compute this logic function (given as a named gate, a truth table or a Verilog module) with what ON/OFF dynamic range, and what DNA does the circuit need? |
 | [`design_hcr_probes`](#design_hcr_probes) | Which HCR v3.0 split-initiator probe pairs tile this target within their composition and free-energy windows? |
 | [`design_ish_probes`](#design_ish_probes) | Which oligo set images this target best: tiled candidates meeting Tm, GC and composition, screened for off-target binding and abundant k-mers, and gathered into a set? |
+| [`design_knock_in_donor`](#design_knock_in_donor) | What exact molecule do I order to make this edit by homology-directed repair, and will the vendor make it? |
 | [`design_knockout_package`](#design_knockout_package) | What does a complete knockout or knock-in build need: guides, an off-target census, a repair template with arms, screening primers outside the arms, the protocol, and what to buy? |
 | [`design_merfish_probes`](#design_merfish_probes) | Which encoding probes make this transcript readable in a MERFISH experiment under this codeword, and how specific is each? |
 | [`design_oligo_plate_order`](#design_oligo_plate_order) | In which wells, in the supplier's own fill order, does an oligo set go on a plate order? |
@@ -882,7 +883,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 Sample size and power for an RNA-seq comparison of two groups, one gene at a time: the biological replicates per group needed to detect a fold change at a given sequencing depth and within-group coefficient of variation, or the power, detectable fold change, CV or α a fixed design gives. Leave one of n, cv, effect, alpha and power out (or name it in `solve_for`). Every quantity takes a list, and the answer is the whole grid, so depth against replicates is one call. RNASeqPower 1.52.0 (Hart et al. 2013), reproduced: a negative binomial count with Poisson sequencing noise 1/depth plus biological variance CV².
 
-<sub>read-only · runs locally on the engine</sub>
+<sub>read-only · runs locally on the engine · randomised, reproducible with its seed</sub>
 
 **Assumes:**
 - Counts are negative binomial with the stated biological coefficient of variation; RNASeqPower's normal approximation to the log-fold-change test.
@@ -899,7 +900,7 @@ Sample size and power for an RNA-seq comparison of two groups, one gene at a tim
 | Argument | Type | Required | Default | Range | Description |
 |---|---|---|---|---|---|
 | `solve_for` | `"n"` · `"cv"` · `"effect"` · `"alpha"` · `"power"` |  |  |  | the quantity to solve. Left unset, it is the one of n, cv, effect, alpha and power that was not given. Values: n (n per group), effect (fold change), alpha (α). |
-| `depth` | number[] | **yes** |  | ≥ 0 | average depth of coverage of the gene: its expected read count per sample. Hart et al. found most genes at 0.1 per million mapped reads, so 4 at 40 million. |
+| `depth` | number[] |  |  | ≥ 0 | average depth of coverage of the gene: its expected read count per sample. Hart et al. found most genes at 0.1 per million mapped reads, so 4 at 40 million. |
 | `n` | number[] |  |  | ≥ 1 | biological replicates in group 1 (and in group 2, unless `n2` is given). |
 | `n2` | number[] |  |  | ≥ 1 | replicates in group 2, one per `n`. Advanced. |
 | `cv` | number[] |  |  | ≥ 0 | the biological coefficient of variation within a group: 0.4 or less for most genes in human studies, about 0.1 in inbred animals (Hart et al.). |
@@ -907,6 +908,14 @@ Sample size and power for an RNA-seq comparison of two groups, one gene at a tim
 | `effect` | number[] |  |  | ≥ 0 | the fold change to detect; 2 and 0.5 are the same change. |
 | `alpha` | number[] |  |  | 0–1 | α, the two-sided false-positive rate per gene. |
 | `power` | number[] |  |  | 0–1 | 1 − β, the chance of detecting the change if it is real. No default: the target is yours to choose. |
+| `pilot_table` | string |  |  |  | a pilot experiment's RAW read counts: genes in rows with the gene ID first, samples in columns, tab- or comma-separated, a header row naming the samples. edgeR estimates each gene's average count and dispersion from it (RnaSeqSampleSize's est_count_dispersion), and the design is sized over what that pilot actually shows instead of a typed guess. |
+| `pilot_groups` | string |  |  |  | each pilot column's group, in the header's order, separated by commas (e.g. 'control, control, treated, treated'). Dispersion is estimated WITHIN groups, so leaving this unset on a pilot that compared two conditions counts the treatment as biological variation and oversizes the design. Only when pilot_table is set. |
+| `pilot_genes` | number |  | `100` | ≥ 0 | how many of the pilot's genes are drawn at random to represent the distribution (RnaSeqSampleSize's repNumber). Every answer is a mean over THESE genes, so this is the Monte-Carlo size of the estimate: raising it steadies the answer and costs time, and 0 uses every gene above the count floor for the exact value it estimates. Only when pilot_table is set. |
+| `pilot_seed` | number |  | `1` |  | the seed that draw runs under; the same table, settings and seed always select the same genes and give the same answer. Upstream draws unseeded, so its own answer moves between runs. Only when pilot_table is set. Advanced. |
+| `pilot_min_count` | number |  | `5` | ≥ 1 | genes whose average count in the pilot is below this are not asked about (RnaSeqSampleSize's minAveCount). Only when pilot_table is set. Advanced. |
+| `pilot_max_count` | number |  | `2000` | ≥ 1 | counts at or above this are held at it, because power is flat up there (maxAveCount). Only when pilot_table is set. Advanced. |
+| `pilot_lib_size` | number |  |  | ≥ 1 | the library size the planned experiment will be sequenced at; every pilot count is scaled by it, so a pilot sequenced shallower does not make the design look underpowered. Left unset, the pilot's own. Only when pilot_table is set. Advanced. |
+| `pilot_depths` | number |  | `7` | 2–25 | how many `depth` values to take from the pilot, as evenly spaced quantiles of its genes' own average counts (R's type-7). The grid then spans the depths this experiment actually has rather than a typed ladder. Ignored when `depth` is given. Only when pilot_table is set. |
 
 Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
 
@@ -915,6 +924,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | Field | Type | Unit | Description |
 |---|---|---|---|
 | `solved` | string |  | which quantity was solved |
+| `pilot` | any |  | what was read off a `pilot_table`: the genes in it, the genes kept, its samples and their groups, edgeR's common dispersion and the BCV the CV was taken from |
 | `value` | number or null |  | the solved value, when the design is a single cell |
 | `grid` | any |  | every design in the grid: each quantity, and the solved one |
 | `curve` | object or null |  | the solved quantity along the first quantity given as a list, one line per value of the second |
@@ -957,7 +967,6 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 {
   "name": "calculate_rnaseq_power",
   "arguments": {
-    "depth": [],
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
@@ -1492,7 +1501,7 @@ Fit PAML codeml's codon models on a phylogeny and test for positive selection: t
 
 | Argument | Type | Required | Default | Range | Description |
 |---|---|---|---|---|---|
-| `sequences` | string[] |  |  |  | the aligned coding sequences, gaps kept as '-': a library file of aligned records named as a whole, wired alignment rows ({ name, sequence } or { name, aligned }), or gapped sequence strings. |
+| `sequences` | any[] |  |  |  | the aligned coding sequences, gaps kept as '-': a library file of aligned records named as a whole, wired alignment rows ({ name, sequence } or { name, aligned }), or gapped sequence strings. |
 | `alignment_fasta` | string |  |  |  | an aligned coding-sequence FASTA, when there is no upstream alignment to wire; every record the same length, a multiple of 3. |
 | `tree` | string |  |  |  | Newick tree over the record names the models are fitted on; left empty, a BIONJ tree is built from this alignment and the result says so. |
 | `models` | (`"M0"` · `"M1a"` · `"M2a"` · `"M3"` · `"M7"` · `"M8"`)[] |  | `["M1a", "M2a", "M7", "M8"]` |  | which site models to fit; the two LRTs need M1a with M2a and M7 with M8. |
@@ -1881,7 +1890,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 Two DNA strands at equilibrium in ViennaRNA's nearest-neighbour model: each strand's ensemble free energy, the connected dimers AB, AA and BB, and the equilibrium concentrations of A, B, AB, AA and BB from their starting concentrations, as RNAcofold -p -c computes them. For an origami staple, give the staple as A and the scaffold stretch one of its domains pairs with as B, at the folding mix's concentrations.
 
-<sub>read-only · runs locally on the engine</sub>
+<sub>read-only · runs locally on the engine · long-running</sub>
 
 **Assumes:**
 - ViennaRNA's partition function over every secondary structure of each strand and of each connected dimer, dangles on both sides, with the duplex initiation penalty and the homodimers' rotational symmetry.
@@ -2494,6 +2503,84 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 ---
 
+### design_knock_in_donor
+
+**Design knock in donor**: _What exact molecule do I order to make this edit by homology-directed repair, and will the vendor make it?_
+
+Turn a knock-in intent (this edit, at this locus, with this guide) into a repair template somebody can order. Places the homology arms at the length the chosen format publishes, installs the insert, recodes the PAM or the guide's seed so the template is not cut again, and reports every recoded base with its codon change and whether it is silent. Comes back with the donor sequence as FASTA, the order rows in the vendor's own columns, and a build sheet. Anything that cannot be built as asked (an arm that falls in a repeat, a recoding that cannot be made silent, a length the format cannot carry) is refused with the specific change that clears it.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- SpCas9 with an NGG PAM, cutting 3 bp 5' of it. A guide named by spacer is searched for on the whole record; with none named, the guide whose cut is nearest the edit is used and is reported.
+- A recoded base is SILENT when it leaves the protein unchanged under the coding sequence's own genetic code. Where the record declares a protein in /translation, the frame is checked against it, and a frame that cannot reproduce that protein is refused rather than used.
+- Arm lengths, total lengths and insert ceilings are what each format's supplier or source publishes; the readout names the page for each.
+
+**Does not:**
+- No HDR efficiency is predicted. The distance from the edit to the cut is measured and reported against the published optimum, not graded on a curve: the one paper that measured the fall-off publishes a relationship and no threshold.
+- A vendor verdict is what the vendor publishes it SUPPORTS, not what it refuses; an ssODN has no such profile, because the published envelopes are for double-stranded fragments.
+- The arms are symmetric. Asymmetric donors are a real geometry, but the arm lengths for them sit in a supplementary file this repo could not read, and the source that measured both reports asymmetric arms not beating symmetric 30+ nt ones.
+- No account, no price, no network: the order rows are a file the user carries to the supplier themselves.
+
+**Validated:** against the reference implementation by 2 golden suites.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `sequence` | string |  |  |  | the locus the donor is built against. Without it the open record is the target, which is the only thing to use in the editor, and nothing at all over the API, where there is no open record. |
+| `edit_at` | number | **yes** |  | ≥ 1 | 1-based base the edit goes in at. For a C-terminal tag that is the first base of the stop codon. |
+| `insert` | string |  |  |  | the sequence installed at the edit, 5'→3'. Leave empty with a replaced span to make a deletion donor. |
+| `replace_to` | number |  |  | ≥ 1 | 1-based last base of the span the insert replaces. Leave empty for a pure insertion. Advanced. |
+| `format` | `"ssodn"` · `"gblock"` · `"plasmid"` |  | `"ssodn"` |  | the format the donor is ordered in, which sets the arm range and the length it can carry. Values: ssodn (Single-stranded oligo (ssODN): 30-60 nt arms, to 200 nt), gblock (Double-stranded gene fragment (gBlock): 200-300 bp arms, to 3000 bp), plasmid (Plasmid donor (cloned cassette): 500-1000 bp arms, to 7000 bp). |
+| `arm_length` | number |  |  | 20–1000 | bases of homology on each side. Empty takes the format's published typical. In nt. |
+| `guide_spacer` | string |  |  |  | the 20-nt protospacer of the guide the donor is built around. Empty uses the guide cutting nearest the edit. |
+| `recode_changes` | number |  | `2` | 0–6 | how many bases to change in the PAM and seed. Two is the measured plateau; three or four did not improve on it. |
+| `seed_length` | number |  | `12` | 0–20 | bases of the protospacer, counted from the PAM, the recoding may use. In nt. Advanced. |
+| `allow_non_silent` | boolean |  | `false` |  | accept a recoding that changes the amino acid where no silent one exists. Off refuses it instead. |
+| `arm_repeat_bp` | number |  | `40` | 8–400 | the longest homology an arm may share with elsewhere on the record before the donor is refused. This repo's own number, not a published one. In bp. Advanced. |
+| `donor_name` | string |  |  |  | the name on the sequence file and the order row. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `verdict` | string or null |  | orderable, or refused |
+| `summary` | string or null |  | one sentence saying what was built, or what stops it |
+| `donor` | any |  | the donor as ordered: name, sequence, length and its arm/insert features; null when refused |
+| `donorSequence` | string |  | the donor's bases alone, in the orientation ordered |
+| `recoding` | any |  | every recoded base: 0-based coordinate, from and to, whether it is in the PAM or the seed and at which position, whether it is silent, the codon change, and why it was picked, plus every base considered and not used, with the reason |
+| `flags` | any |  | what refuses the donor or what its reader should know: severity, subject, what this design measures, the rule, the authority and page behind it, and the one change that clears it |
+| `orderRows` | any |  | the order table in the vendor's own columns |
+| `manufacturability` | any |  | what the vendor publishes it makes, graded against this cassette; null for a format with no published profile |
+| `guide` | any |  | the guide the donor was built around: id, spacer, PAM, 0-based blunt cut and strand |
+| `files` | any |  | the files handed over: the donor FASTA, the order table, and the build sheet |
+| `buildSheet` | string |  | the build sheet as Markdown: the recoding base by base, the flags, and the page behind every number |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "design_knock_in_donor",
+  "arguments": {
+    "edit_at": "<number>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
 ### design_knockout_package
 
 **Design knockout package**: _What does a complete knockout or knock-in build need: guides, an off-target census, a repair template with arms, screening primers outside the arms, the protocol, and what to buy?_
@@ -2541,7 +2628,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 |---|---|---|---|
 | `record` | object or null |  | the repair template as a sequence record, so the run leaves the user holding the thing to order |
 | `guides` | any[] |  | every guide inside the target, scored, best first |
-| `chosen` | array or null |  | the guide the package was built around |
+| `chosen` | any[] |  | the guide the package was built around, as a set of one |
 | `spacers` | any |  | the chosen spacer, then the alternatives: wire into ice_quantify_edits or tide_quantify_indels to read what the edit did |
 | `offTargets` | any |  | the off-target census for the chosen spacer WITHIN this molecule, with the scope stated |
 | `donor` | any |  | the repair template: both arms with their genomic spans, the insert, and the junctions to sequence across |
@@ -2878,7 +2965,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 Design a 2D wireframe DNA origami from a mesh (PLY) as PERDIX does: every edge a DX tile of two helices, mitered at the vertices, the scaffold routed as one loop through a minimum spanning tree, staples broken at 60 nt, and M13mp18 (or λ, above 7,249 nt) as the scaffold. Returns the caDNAno v2 design for design_origami_staples and PERDIX's staple list.
 
-<sub>read-only · runs locally on the engine</sub>
+<sub>read-only · runs locally on the engine · long-running</sub>
 
 **Assumes:**
 - PERDIX's command-line settings: DX cross-section (two helices per edge), mitered vertices, the scaffold's crossovers chosen by Prim's minimum spanning tree, staples broken toward 60 nt, poly-T loops across each vertex sized to the gap.
@@ -3780,7 +3867,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 Relax or simulate a structure in oxDNA's coarse-grained DNA model (oxDNA1 or oxDNA2): seeded molecular dynamics on an oxDNA topology and configuration, such as export_origami_oxdna writes for an origami design. Reports each interaction term per nucleotide before and after, the course of the energy, how many backbone bonds are stretched, the final configuration as oxDNA writes it, and the oxDNA input that reproduces the run.
 
-<sub>read-only · runs locally on the engine · randomised, reproducible with its seed</sub>
+<sub>read-only · runs locally on the engine · randomised, reproducible with its seed · long-running</sub>
 
 **Assumes:**
 - oxDNA's DNA (oxDNA1) or DNA2 (oxDNA2) interaction with average-sequence stacking and hydrogen bonding; DNA2 adds major and minor grooves and Debye–Hückel screening at the salt given.
@@ -3788,7 +3875,7 @@ Relax or simulate a structure in oxDNA's coarse-grained DNA model (oxDNA1 or oxD
 - With the backbone cap (oxDNA's relaxation setting) a stretched bond pulls back with a bounded force instead of stopping the run.
 
 **Does not:**
-- Runs in this browser or on this server, on the CPU: its time grows with nucleotides times steps, so long production runs belong in oxDNA itself (the input it writes reproduces this run there).
+- Runs on Cadette's server, which refuses a run its time limit cannot hold: time grows with nucleotides times steps, so long production runs belong in oxDNA itself (the input it writes reproduces this run there).
 - A cubic box only, and no external forces, traps or sequence-dependent parameters.
 
 **Validated:** against the reference implementation by 2 golden suites.
@@ -3875,7 +3962,14 @@ Power and FDR for a two-group RNA-seq experiment by SIMULATION (PROPER 1.44.0): 
 
 | Argument | Type | Required | Default | Range | Description |
 |---|---|---|---|---|---|
-| `pilot` | `"cheung"` · `"gilad"` · `"bottomly"` · `"maqc"` · `"depth"` · `"constant"` |  | `"cheung"` |  | where each gene's baseline expression comes from: one of PROPER's pilots, a sequencing depth applied to aggregated human expression, or one constant. Values: cheung (Cheung (unrelated people, large dispersion)), gilad (Gilad (human liver, moderate)), bottomly (Bottomly (inbred mice, small)), maqc (MAQC (technical replicates)), depth (Sequencing depth), constant (One constant). |
+| `pilot` | `"cheung"` · `"gilad"` · `"bottomly"` · `"maqc"` · `"table"` · `"depth"` · `"constant"` |  | `"cheung"` |  | where each gene's baseline expression and dispersion come from: a count table of your own, one of PROPER's four fitted pilots, a sequencing depth applied to aggregated human expression, or one constant. Values: cheung (Cheung (unrelated people, large dispersion)), gilad (Gilad (human liver, moderate)), bottomly (Bottomly (inbred mice, small)), maqc (MAQC (technical replicates)), table (A pilot count table of my own), depth (Sequencing depth), constant (One constant). |
+| `pilot_table` | string |  |  |  | a pilot experiment's RAW read counts: genes in rows with the gene ID first, samples in columns, tab- or comma-separated, a header row naming the samples. edgeR estimates each gene's average count and dispersion from it (RnaSeqSampleSize's est_count_dispersion), and the design is sized over what that pilot actually shows instead of a typed guess. Only when pilot is table. |
+| `pilot_groups` | string |  |  |  | each pilot column's group, in the header's order, separated by commas (e.g. 'control, control, treated, treated'). Dispersion is estimated WITHIN groups, so leaving this unset on a pilot that compared two conditions counts the treatment as biological variation and oversizes the design. Only when pilot_table is set. |
+| `pilot_genes` | number |  | `100` | ≥ 0 | how many of the pilot's genes are drawn at random to represent the distribution (RnaSeqSampleSize's repNumber). Every answer is a mean over THESE genes, so this is the Monte-Carlo size of the estimate: raising it steadies the answer and costs time, and 0 uses every gene above the count floor for the exact value it estimates. Only when pilot_table is set. |
+| `pilot_seed` | number |  | `1` |  | the seed that draw runs under; the same table, settings and seed always select the same genes and give the same answer. Upstream draws unseeded, so its own answer moves between runs. Only when pilot_table is set. Advanced. |
+| `pilot_min_count` | number |  | `5` | ≥ 1 | genes whose average count in the pilot is below this are not asked about (RnaSeqSampleSize's minAveCount). Only when pilot_table is set. Advanced. |
+| `pilot_max_count` | number |  | `2000` | ≥ 1 | counts at or above this are held at it, because power is flat up there (maxAveCount). Only when pilot_table is set. Advanced. |
+| `pilot_lib_size` | number |  |  | ≥ 1 | the library size the planned experiment will be sequenced at; every pilot count is scaled by it, so a pilot sequenced shallower does not make the design look underpowered. Left unset, the pilot's own. Only when pilot_table is set. Advanced. |
 | `reads_per_sample` | number |  |  | ≥ 1 | total reads per sample. Only when pilot is depth. |
 | `log_mean` | number |  |  |  | the natural-log mean count every gene shares. Only when pilot is constant. |
 | `dispersion` | number |  |  | ≥ 0 | one dispersion (BCV²) for every gene, instead of the pilot's; left unset, the pilot's own. Advanced. |

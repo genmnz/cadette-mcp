@@ -2,7 +2,7 @@
 
 _Trace reading, base calling, construct verification, read QC and alignment to a reference._
 
-37 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+40 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -15,6 +15,7 @@ _Trace reading, base calling, construct verification, read QC and alignment to a
 | [`call_bisulfite_methylation`](#call_bisulfite_methylation) | What fraction of reads reads each cytosine of this region as methylated, per context and strand, in this bisulfite or EM-seq library? |
 | [`call_mixed_bases_from_trace`](#call_mixed_bases_from_trace) | Where does a second allele sit under the primary call? |
 | [`call_rna_editing`](#call_rna_editing) | Which positions does the RNA read differently from the genome, and what does each change do to the protein? |
+| [`certify_construct`](#certify_construct) | Do these sequencing reads show that this construct is the one on the map, base by base? |
 | [`compare_phasings`](#compare_phasings) | How far apart are two phasings of one sample, and where do they disagree? |
 | [`compare_reads_to_reference`](#compare_reads_to_reference) | Where do this set of reads, aligned in one frame, differ from the reference, and what does each change do to the protein? |
 | [`consensus_from_traces`](#consensus_from_traces) | What is the consensus of these one or two reads? |
@@ -28,6 +29,8 @@ _Trace reading, base calling, construct verification, read QC and alignment to a
 | [`phase_from_tagged_reads`](#phase_from_tagged_reads) | Which haplotype carries each allele of the variants the first phasing left unphased? |
 | [`phase_haplotypes`](#phase_haplotypes) | Which alleles of each heterozygous variant sit on the same chromosome copy, and over which stretches can that be said? |
 | [`phase_polyploid_haplotypes`](#phase_polyploid_haplotypes) | Which alleles sit together on each chromosome copy of a triploid, tetraploid or higher sample, and where does that become uncertain? |
+| [`pick_edited_clones`](#pick_edited_clones) | Which of these edited clones should be carried forward, and which discarded or read again? |
+| [`plan_primer_walk`](#plan_primer_walk) | Which sequencing reactions, with which primers, read every base of this construct that is still open? |
 | [`profile_methylation_bias`](#profile_methylation_bias) | Does the methylation level depend on the position along the read in this bisulfite library, and which read ends should be left out of calling? |
 | [`profile_ribosome_footprints`](#profile_ribosome_footprints) | Where in these footprints is the ribosome's P site, are they 3-nt periodic, and which ORFs on this transcript are translated? |
 | [`read_sequencing_qc`](#read_sequencing_qc) | Is a disappointing read the clone's fault or the run's, from the provider's coverage table or summary? |
@@ -553,6 +556,82 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "name": "call_rna_editing",
   "arguments": {
     "rna_sam": "<string>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### certify_construct
+
+**Certify construct**: _Do these sequencing reads show that this construct is the one on the map, base by base?_
+
+Settle whether a finished construct is the construct, and write the certificate. Takes the intended map and its sequencing reads (Sanger traces, full-plasmid long reads as FASTQ, or both), places every read, and returns one verdict per feature and per junction with the reads behind it, every discrepancy located and classified (silent, coding change, in a non-coding element, backbone, unresolved), and the bases no read covers listed as uncovered. The files that leave are a certificate a depositor or collaborator can sign and a machine-readable results file.
+
+<sub>read-only · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- The reads come from the construct named. Nothing in a read file says which tube it was.
+- Traces carry a per-base quality. A read without one is listed and not counted.
+
+**Does not:**
+- A base no read covers is reported as uncovered, never as matching.
+- A second plasmid in the prep, or a minority of molecules under the agreement threshold, is not ruled out.
+- Long reads can slip in runs of one base. Where they disagree the base is left unresolved.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `construct` | string |  |  |  | the intended map: a project document or a wired record, with its features. Left out, the open construct is judged. |
+| `reads` | string[] |  |  |  | the read files, by name or id: .ab1, .scf, .ztr, .fastq, .fastq.gz. Left out, every trace and FASTQ in the project is used. |
+| `junctions` | string[] |  |  |  | junctions to judge, each as the 1-based bases either side of it: "insert start: 332..333". Left out, they are read off the map: homology arms, and the ends of source features. |
+| `sanger_min_quality` | number |  | `20` | 1–60 | Trace base quality, at least. neighborhood quality standard: Phred 20 at the base (Brockman et al. 2008). Advanced. |
+| `sanger_neighbour_quality` | number |  | `15` | 0–60 | Quality of the five bases either side, at least. neighborhood quality standard: Phred 15 across five bases each side (Brockman et al. 2008). Advanced. |
+| `sanger_min_reads` | number |  | `1` | 1–10 | Trace reads per base, at least. Chosen by Cadette. Advanced. |
+| `long_read_min_quality` | number |  | `10` | 1–60 | Long-read base quality, at least. Phred 10 is one expected error in 10 calls; depth carries the call. Chosen by Cadette. Advanced. |
+| `long_read_min_depth` | number |  | `20` | 1–1000 | Long reads per base, at least. Plasmidsaurus: "coverage over ~20x indicates a very accurate consensus". Advanced. |
+| `min_agreement` | number |  | `0.75` | 0.51–1 | Reads agreeing on a base, at least. the default call fraction of samtools consensus. Advanced. |
+| `junction_flank` | number |  | `20` | 1–200 | Bases checked either side of a junction. Chosen by Cadette. In bp. Advanced. |
+| `min_departure` | number |  | `100` | 20–2000 | Unaligned read end that counts as leaving the map. longer than leftover adapter and barcode sequence. Chosen by Cadette. In bp. Advanced. |
+| `genetic_code` | number |  | `1` | 1–33 | Genetic code of a CDS that states none. INSDC feature table: a CDS with no /transl_table is read in the universal code. Advanced. |
+| `long_read_preset` | `"map-ont"` · `"lr:hq"` · `"map-hifi"` |  | `"map-ont"` |  | how minimap2 places the long reads. Values: map-ont (Nanopore), lr:hq (Nanopore, Q20 and better), map-hifi (PacBio HiFi). Advanced. |
+| `max_long_reads` | number |  | `300` | 20–5000 | reads taken from each FASTQ, in file order. Chosen by Cadette: far past the depth a base needs, and what was left out is stated on the certificate. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `outcome` | string |  | the verdict on the whole molecule: verified (every base read and matching), differs, unsettled (nothing contradicts the map but bases are uncovered or undecided), or no evidence. Gate on this |
+| `headline` | string |  | that verdict in one sentence, with its counts |
+| `features` | any |  | one verdict per annotated feature: verified, silent, changed, unresolved, partly read or not read, with the bases matching, the fewest and mean usable reads, and the reason |
+| `junctions` | any |  | one verdict per junction, with how many reads cross it in one piece |
+| `discrepancies` | any |  | every place the reads differ from the map or from each other: 1-based position, change, class, the features it lies in, the reads for and against by strand |
+| `uncovered` | any |  | the spans of the map no read covers, 1-based inclusive. Nothing here says they are right |
+| `confirmedBases` | number | bp | map bases the reads confirm under the rule |
+| `nextSteps` | any |  | what settles each open point: what to sequence, re-read or decide. Empty when nothing is open |
+| `certificate_markdown` | string |  | the certificate as a document: the verdicts, the evidence, the rule and threshold behind each, and the read files with their checksums |
+| `results_json` | string |  | the machine-readable results file, as JSON text: everything in the certificate plus coverage for every base |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "certify_construct",
+  "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
@@ -1569,6 +1648,159 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "arguments": {
     "vcf": "<string>",
     "alignments": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### pick_edited_clones
+
+**Pick edited clones**: _Which of these edited clones should be carried forward, and which discarded or read again?_
+
+Decide which edited clone to carry forward. Takes the reads of a plate of clones and the unedited control, characterizes each clone's alleles against the intended edit with Synthego ICE, and returns a RANKED pick list: keep, discard, read again, or undetermined, each row citing the read its verdict rests on and naming the number that decided it. Answers the question quantification leaves open: not how much of the population was edited, but which tube is the line.
+
+<sub>read-only · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- ICE's decomposition of each read against the control, and the decision bar given (its defaults are ours, not an authority's).
+- A clone carries at most two alleles; a well whose fit needs more is reported as not clonal.
+
+**Does not:**
+- Sanger-scale sensitivity: an allele below a few percent is not resolved, so no verdict is a statement that a clone carries nothing else.
+- A clone the reads do not decide is returned as undetermined rather than pushed to the nearer side.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `control` | string | **yes** |  |  | the UNEDITED read, by file name or id: every clone is decomposed against it. |
+| `clones` | string[] | **yes** |  |  | the clones' reads, by file name or id. The clone name is the file name without its suffix unless `clone_names` gives one; two reads given the same name are two reads of one clone, and the second is kept as a check rather than averaged in. |
+| `clone_names` | string[] |  |  |  | optional clone name per read, in the same order as `clones` (a plate whose file names are not its tube names). Advanced. |
+| `guides` | string[] | **yes** |  |  | the guide spacers the plate was edited with, RNA accepted. Each is located in the CONTROL on either strand, so the cut comes from the data. A guide no read locates is named in `guidesNotCovered` and nothing in the list speaks for it. |
+| `outcome` | `"knockout"` · `"knock-in"` · `"base-edit"` |  | `"knockout"` |  | what the plate was edited FOR. The same reads judged against another intent give a different list, and both are true answers to different questions. Values: knockout (Knockout - the cut should have broken the reading frame), knock-in (Knock-in - the donor allele should have replaced the wild-type one), base-edit (Base edit - one base converted inside a protospacer, with no indel). |
+| `zygosity` | `"homozygous"` · `"heterozygous"` · `"either"` |  | `"homozygous"` |  | how many alleles had to be edited for the clone to be the line you want. Values: homozygous (Homozygous - every allele edited), heterozygous (Heterozygous - one edited allele and one wild type, nothing else), either (Either - edited is enough, zygosity is reported and not judged). |
+| `donor` | string |  |  |  | the HDR donor / ssODN. Required for `knock-in`: nothing else proposes the donor's allele, so without it no clone can be found to carry it. Only when outcome is knock-in. |
+| `min_r_squared` | number |  | `0.8` | 0.5–0.99 | below this R² a read does not explain its trace, so the clone is read again rather than scored. Advanced. |
+| `min_allele_share` | number |  | `0.1` | 0.02–0.3 | share below which a fitted allele is signal the trace cannot attribute rather than an allele of the clone. Advanced. |
+| `tail_max` | number |  | `0.15` | 0.02–0.5 | how much of the pool may sit in alleles under that bar before the well is read as more than one genotype. Advanced. |
+| `wildtype_clear` | number |  | `0.1` | 0.01–0.3 | wild-type share at or below which there is no unedited allele left - the homozygous case. Advanced. |
+| `intended_present` | number |  | `0.1` | 0.02–0.5 | share the intended allele must hold to be called present at all. Advanced. |
+| `indel_max_size` | number |  | `20` | 5–60 | largest single-cut indel modeled either side of the cut: ICE's own CLI default is 20. In bp. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `keep` | any |  | the clones to carry forward, best first: the one list a pipeline should gate on |
+| `picks` | any |  | every clone in rank order with its verdict, the reason that names the number it turned on, the alleles fitted with their 95% intervals, and each read with whether the verdict rests on it |
+| `counts` | any |  | how many clones fall to each verdict: keep, discard, re-read, undetermined |
+| `guidesNotCovered` | any |  | intended guides no read located, so nothing in this list says what happened at that cut. Empty is the good case and is reported either way |
+| `clonesWithoutReads` | any |  | clones named on the plate that no read covered: listed as undetermined rather than dropped |
+| `unreadable` | any |  | reads whose trace FILE could not be parsed at all (a broken file), reported apart from a read the engine fitted and refused |
+| `notes` | any |  | what the list does not cover, generated from the run: the bar it used and that the bar is ours, uncovered guides, inseparable alleles, unexplained signal |
+| `report_markdown` | string |  | the pick list as a lab record: the ranked table, then every clone with its reads, alleles and warnings |
+| `report_csv` | string |  | one row per clone for a plate sheet, each citing the read and control behind it, with the bar carried in comment lines |
+| `report` | any |  | the whole pick list, including the intent and the bar it ran with |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "pick_edited_clones",
+  "arguments": {
+    "control": "<string>",
+    "clones": [],
+    "guides": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### plan_primer_walk
+
+**Plan primer walk**: _Which sequencing reactions, with which primers, read every base of this construct that is still open?_
+
+Plan the Sanger reactions that finish a construct sequencing has only partly read. Takes the map and the gaps (the results file certify_construct writes, or the regions named), uses the primers already on hand where they read open bases, designs new ones for the rest, and returns the ordered reaction plan: which primer, on which strand, where each read starts and how far it should reach, and how many open bases it closes. The files that leave are the walk plan, a reaction table with one row per tube, and the oligo order for the new primers with scale and purification filled in.
+
+<sub>read-only · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- The map gives the sequence a primer is designed on, also where no read has confirmed it yet. Each such site is marked.
+- A read starts and ends where the stated read length and dead zone put it.
+
+**Does not:**
+- Does not predict a read that stops early at a hairpin, a long run of one base or in a poor prep.
+- A primer's other binding sites are searched on this map only, not on a host genome.
+- A stretch where no primer anneals once is reported as still open.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `construct` | string |  |  |  | the map: a project document or a wired record. Left out, the open construct is planned on. |
+| `verification` | string |  |  |  | the results file certify_construct writes (`results_json`). Its uncovered and undecided bases become the gaps, and its read bases are where primers stand first. |
+| `regions` | string[] |  |  |  | stretches to read, as 1-based first and last base: "1460..1900". On a circular map the end may come before the start. Given with a verification, these replace its gaps. |
+| `primers_on_hand` | string[] |  |  |  | primers you already have, each as name and sequence 5' to 3': "T7: TAATACGACTCACTATAGGG". One is used where it anneals once, reads open bases and saves an order for the tube it takes. |
+| `both_strands` | boolean |  | `false` |  | read every open base from both directions. Off, one direction is enough. The default is chosen by Cadette. |
+| `read_length` | number |  | `800` | 100–1200 | Usable bases per read. the short end of "read lengths of 800 to 900 bases are possible" (MSU RTSF Genomics Core, Sanger Sequencing Best and Worst Practices (2024-04-25), ABI 3730XL). In bp. |
+| `overlap` | number |  | `100` | 0–400 | Overlap between neighboring reads. Chosen by Cadette. In bp. |
+| `reads_per_base` | number |  |  | 1–4 | New reads over each open base. one trace settles a base under the certificate's default rule. Chosen by Cadette. Left out, the number the certificate's rule asks for. |
+| `dead_zone` | number |  | `35` | 0–100 | Unreadable bases after the primer. the long end of "the first 25 to 35 bases of the sequence is expected to be poor" (MSU RTSF Genomics Core, Sanger Sequencing Best and Worst Practices (2024-04-25), ABI 3730XL). In bp. Advanced. |
+| `target_tm` | number |  | `60` | 50–65 | Melting temperature a new primer is grown to. Chosen by Cadette, inside the 50 to 65 °C a core facility asks for. In °C. Advanced. |
+| `min_length` | number |  | `18` | 16–24 | Shortest new primer. "Primer length should be in the range of 18 and 24 bases" (MGH CCIB DNA Core, Primer Design). In nt. Advanced. |
+| `annealing_temperature` | number |  | `50` | 40–65 | Annealing temperature hairpins are judged at. "Our thermocycling protocol anneals at 50°C" (Cornell BRC Genomics Facility, Sanger Sequencing Primer Design). In °C. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `headline` | string or null |  | how many reactions, how many open bases they cover, and how many primers are to order |
+| `closed` | boolean or null |  | whether the planned reads cover every open base. Gate on this |
+| `reactions` | any |  | the plan in order: primer, sequence, on hand or to order, strand, primer site and whether it is read yet, expected read, open bases closed, and the primer rules it misses |
+| `reactionCount` | number or null |  | sequencing reactions in the plan |
+| `primers` | any |  | the new primers, name and sequence |
+| `stillOpen` | any |  | stretches no planned read covers, 1-based. Empty when the plan closes the gaps |
+| `junctions` | any |  | each junction not yet verified, with the reactions that cross it in one piece |
+| `onHandUnused` | any |  | each primer on hand the plan leaves out, with the reason |
+| `orderFlags` | any |  | what the order pack says about the new primers |
+| `plan_markdown` | string or null |  | the walk plan as a document: the reactions, what to know before running them, the primers to order, and the source behind each number |
+| `reaction_table` | string or null |  | the reaction table as CSV, one row per tube |
+| `order_table` | string or null |  | the oligo order as CSV in the vendor's own columns. Empty when nothing is to order |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "plan_primer_walk",
+  "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
@@ -2801,6 +3033,8 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | `affectedFeatures` | any |  | features with a real difference, missing bases or uncalled positions: worst first |
 | `differences` | any |  | every difference with its 1-based position on the design and a one-line description |
 | `largeEvents` | any |  | structural events: a dropped cassette or a duplicated span reads as one event here rather than as hundreds of substitutions |
+| `verifiedBases` | number |  | design bases this result actually read: the length of the spans below, NOT the design length. A construct is verified over what was read and nowhere else |
+| `verifiedSpans` | any |  | the runs of the design the result covered, 1-based and inclusive: what a record may claim was checked |
 | `report` | any |  | the whole verification, including the alignment frame and band |
 
 </details>

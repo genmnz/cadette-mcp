@@ -22,7 +22,7 @@ the same URL, so users don't see two copies of the tools.
 
 **Already true (checked 2026-12-25):**
 
-- [x] All <!-- TOTAL:START -->469<!-- TOTAL:END --> tools the endpoint lists carry a `title`, a `readOnlyHint` and a
+- [x] All <!-- TOTAL:START -->493<!-- TOTAL:END --> tools the endpoint lists carry a `title`, a `readOnlyHint` and a
   `destructiveHint`. The directory requires this.
 - [x] No catch-all tool takes an HTTP method. Reads and writes are separate tools.
 - [x] Privacy policy is live: https://cadette.by-pm.workers.dev/privacy

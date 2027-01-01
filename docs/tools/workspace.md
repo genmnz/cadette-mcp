@@ -2,7 +2,7 @@
 
 _Tools that read or write the open project inside the Cadette workbench. Over this stateless endpoint there is no open project, so they matter only to the in-app assistant._
 
-9 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+11 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -13,10 +13,12 @@ _Tools that read or write the open project inside the Cadette workbench. Over th
 | [`get_open_record`](#get_open_record) | Which record is open in the editor? |
 | [`get_selection`](#get_selection) | What is the region selected on the canvas, as a record? |
 | [`list_library`](#list_library) | Which sequence documents does the project hold? |
+| [`list_protocols`](#list_protocols) | Which whole pieces of work can be run in one call, and what does each one hand back? |
 | [`list_traces`](#list_traces) | Which Sanger trace files does this project hold? |
 | [`load_record`](#load_record) | What does a named project document hold, as a record? |
 | [`pick_first`](#pick_first) | Which branch of a conditional pipeline actually ran? |
 | [`plan_next_tools`](#plan_next_tools) | Which tools can run on what this run produced, what would each add, and what is the shortest chain to the output I want? |
+| [`run_protocol`](#run_protocol) | What does this whole protocol produce on the record, as files, and what did each step do? |
 
 ---
 
@@ -292,6 +294,53 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 ---
 
+### list_protocols
+
+**List protocols**: _Which whole pieces of work can be run in one call, and what does each one hand back?_
+
+The named protocols this engine can run end to end in ONE call: what each one delivers, which inputs it needs, and which files it hands back. A protocol chains tools from this same catalog (it adds no science of its own), so running one is the alternative to calling five tools and carrying the results between them yourself.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Does not:**
+- Lists the protocols this engine declares; it runs none of them.
+
+**No scientific claim:** A listing of what can be run. Every value a protocol reports comes from the step that produced it.
+
+**Arguments**
+
+_No arguments beyond the shared `_subject` and `_files`._
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `protocols` | any |  | one entry per protocol: id, name, deliverable, inputs, files |
+| `count` | number |  | how many protocols are declared |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "list_protocols",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
 ### list_traces
 
 **List traces**: _Which Sanger trace files does this project hold?_
@@ -493,6 +542,66 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 {
   "name": "plan_next_tools",
   "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### run_protocol
+
+**Run protocol**: _What does this whole protocol produce on the open record, as files, and what did each step do?_
+
+Run a whole named protocol in ONE call and get the deliverable back: the finished files, a report, and a record of every step: which tool ran, on what arguments, and what grades it. Pick one with list_protocols. A run that fails at step four still returns the first three steps' files and names the step that stopped it. The protocols are: `amplify_and_verify`: a primer pair, its cycling programme, the amplicon as a GenBank file, its gel lane and its map [target_tm: target melting temperature the pair is designed to, handed to design_primers · min_primer_length: shortest primer design_primers may return (its `limit`) · map_enzymes: enzymes whose sites are drawn on the amplicon's map; left unset, your active collection is used] · `verify_clone_by_digest`: expected cut counts, the fragments, the diagnostic gel lane and a cut map [enzymes (required): the diagnostic enzymes, by REBASE spelling: the same set is counted, digested, run and drawn · map_layout: how the cut map is drawn] · `build_by_gibson`: the assembly primers with their cost, the construct as GenBank, its map and a diagnostic lane [fragments (required): the project documents to assemble, in order, by name or id: the same list the primer design and the assembly both run on · include_subject: put the record open in the editor at the head of the fragment list · target_tm: target melting temperature for the junction overlaps · enzymes: enzymes for the product's diagnostic lane and its map; left unset, no lane is run]
+
+<sub>returns new records · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- The protocol's own steps are the tools named in the run record, each under its own contract.
+
+**Does not:**
+- Orchestration only: it computes nothing itself, and a step's answer is exactly what that tool would have answered called on its own.
+- A step that needs a remote service runs only through the asynchronous door; the blocking one takes each tool's synchronous path.
+
+**No scientific claim:** It runs other tools and collects their files. Every number in a run comes from the step that produced it, and each step's own graders are recorded in the run's manifest.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `protocol` | `"amplify_and_verify"` · `"verify_clone_by_digest"` · `"build_by_gibson"` | **yes** |  |  | which protocol to run. Values: amplify_and_verify (Design, amplify, verify), verify_clone_by_digest (Verify a clone by diagnostic digest), build_by_gibson (Build by Gibson and check the product). |
+| `inputs` | object |  |  |  | the chosen protocol's own scientific inputs, by name. amplify_and_verify: target_tm: target melting temperature the pair is designed to, handed to design_primers · min_primer_length: shortest primer design_primers may return (its `limit`) · map_enzymes: enzymes whose sites are drawn on the amplicon's map; left unset, your active collection is used \| verify_clone_by_digest: enzymes (required): the diagnostic enzymes, by REBASE spelling: the same set is counted, digested, run and drawn · map_layout: how the cut map is drawn \| build_by_gibson: fragments (required): the project documents to assemble, in order, by name or id: the same list the primer design and the assembly both run on · include_subject: put the record open in the editor at the head of the fragment list · target_tm: target melting temperature for the junction overlaps · enzymes: enzymes for the product's diagnostic lane and its map; left unset, no lane is run. |
+| `include_file_text` | boolean |  | `true` |  | return each produced file's contents, not just its name and size. Off, a caller sees what WOULD be handed back without carrying the bytes. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `files` | any |  | the produced files: path, format, size, which step made it, and its contents |
+| `report` | string |  | the run report, Markdown, composed from the real step outputs |
+| `manifest` | any |  | the record of the run: every step, its arguments, its status and what grades it |
+| `graph` | any |  | the workflow graph this run compiled to: savable, replayable, openable in the builder |
+| `ok` | boolean |  | every step that ran succeeded |
+| `complete` | boolean |  | every file the protocol promises was produced |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "run_protocol",
+  "arguments": {
+    "protocol": "amplify_and_verify",
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }

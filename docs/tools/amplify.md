@@ -1004,7 +1004,7 @@ Scale one PCR reaction into a master mix for N reactions plus overage. Starts fr
 | `include_q_solution` | boolean |  | `false` |  | include the setup's optional Q-Solution (1x (from the 5x stock) final). Offered by QIAGEN Taq DNA Polymerase (201203), QIAGEN HotStarTaq DNA Polymerase (203203); the setup's notes say when to use it. Only when setup is qiagen-taq-201203 or qiagen-hotstartaq-203203. |
 | `reactions` | number |  | `1` | 1–384 | how many reactions the mix is for. |
 | `overage` | number |  | `0` | 0–50 | extra mix for pipetting loss, as a percent of the N-reaction volume. In %. |
-| `components` | string[] |  |  |  | your own recipe instead of a vendor setup: objects of { name, perReaction (µl), fill (true on the one component that makes up the volume), perTube (true to add it to each tube instead of the mix) }. Advanced. |
+| `components` | any[] |  |  |  | your own recipe instead of a vendor setup: objects of { name, perReaction (µl), fill (true on the one component that makes up the volume), perTube (true to add it to each tube instead of the mix) }. Advanced. |
 
 Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
 

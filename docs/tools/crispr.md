@@ -1097,10 +1097,10 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 |---|---|---|---|
 | `worst` | string |  | the highest category present (strong \| moderate \| weak \| suspect) or 'clean' when nothing was found. The slot to branch a pipeline on |
 | `contaminatedPct` | number | % | percentage of the query covered by at least one reported match: the slot to gate on numerically |
-| `segments` | any |  | the merged contaminated regions, each with its coordinates and category: what the map draws |
+| `segments` | any |  | the merged contaminated regions, each with its coordinates and category: what the map draws. The open record is screened as a circle when it is one, and a region across its origin ends before it starts |
 | `matches` | any |  | every raw match, one per database record: coordinates, strand, score and the UniVec entry hit |
 | `maskedSequence` | string |  | the query with every match and suspect-origin stretch replaced by N: the form NCBI asks a submitter to upload |
-| `cleanSequence` | string |  | the longest stretch carrying no match at all: wire it onward when the screen is a trimming step rather than a gate. Empty when nothing clean is left |
+| `cleanSequence` | string |  | the longest stretch carrying no match at all, through the origin of a circular record: wire it onward when the screen is a trimming step rather than a gate. Empty when nothing clean is left |
 
 </details>
 
@@ -1481,7 +1481,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 | Field | Type | Unit | Description |
 |---|---|---|---|
-| `hits` | any |  | each candidate site: position, strand, mismatches, the PAM found, and its MIT score plus BOTH published CFDs — `cfd` over the whole spacer (Doench 2016) and `cfd2026` over the specificity determination region, positions 4-20 (Drepanos 2026), which differ for a site whose mismatches sit in the first three positions |
+| `hits` | any |  | each candidate site: position, strand, mismatches, the PAM found, and its MIT score plus BOTH published CFDs: `cfd` over the whole spacer (Doench 2016) and `cfd2026` over the specificity determination region, positions 4-20 (Drepanos 2026), which differ for a site whose mismatches sit in the first three positions |
 | `total` | number |  | sites found before `limit` was applied |
 | `byMismatch` | any |  | how many sites carry 0, 1, 2 … mismatches: the census a specificity read needs |
 | `mitSpecificity` | number or null |  | aggregate MIT specificity within the searched sequence, 0-100 (null when the nuclease geometry is unscored) |

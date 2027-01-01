@@ -2,7 +2,7 @@
 
 _Everything else a bench scientist asks of a sequence._
 
-116 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+122 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -15,6 +15,7 @@ _Everything else a bench scientist asks of a sequence._
 | [`analyze_microscopy_volume`](#analyze_microscopy_volume) | How many nuclei are in this stack, where is each, and how big and bright is it? |
 | [`analyze_rt_pcr`](#analyze_rt_pcr) | Does this primer pair span an exon junction, and would genomic DNA amplify too? |
 | [`analyze_single_cells`](#analyze_single_cells) | What groups of cells are in these samples, which genes mark each one, and what kind of cell is it? |
+| [`assign_vdj`](#assign_vdj) | Which germline V, D and J genes did this read rearrange, where are its framework and CDR regions, and is it productive? |
 | [`auto_gate_flow_cytometry`](#auto_gate_flow_cytometry) | Where would openCyto place its automated gates on these two channels, and how many events fall on each side? |
 | [`batch_flow_cytometry`](#batch_flow_cytometry) | How does each population change across samples, and between groups of samples? |
 | [`blast_project_sequences`](#blast_project_sequences) | Which of this project's own records carry this span, with what E-values? |
@@ -36,6 +37,7 @@ _Everything else a bench scientist asks of a sequence._
 | [`collect_ebi_job`](#collect_ebi_job) | What did this EMBL-EBI job find, or is it still running? |
 | [`combine_scan_replicates`](#combine_scan_replicates) | What is this variant's score across the replicates, and which variants differ from the wild type? |
 | [`compare_antibodies`](#compare_antibodies) | How do these antibodies' heavy (or light) variable domains differ position by position, and how do their lengths, pI, charge, hydropathy, extinction and CDR charge compare? |
+| [`compare_genomes`](#compare_genomes) | Which stretches and genes do these genomes share, which are inverted or missing, and which genomes are most alike? |
 | [`compare_interfaces`](#compare_interfaces) | Does this model complex put its chains together the way the native complex does, interface by interface, and how good is it by the CAPRI criteria? |
 | [`compare_metabolite_groups`](#compare_metabolite_groups) | Which ions differ between these groups of samples, and do the samples separate at all? |
 | [`compare_microscopy_images`](#compare_microscopy_images) | How do nucleus count, protein location and spots change from image to image? |
@@ -44,6 +46,7 @@ _Everything else a bench scientist asks of a sequence._
 | [`compile_target_dossier`](#compile_target_dossier) | Is this gene worth pursuing as a drug target, and on whose evidence? |
 | [`correct_flow_cytometry_batches_cycombine`](#correct_flow_cytometry_batches_cycombine) | Where must each cell move so that the batches agree within every group of similar cells, without a control sample? |
 | [`correct_metabolite_drift`](#correct_metabolite_drift) | How much of the variation in this table is the instrument, and what is left without it? |
+| [`define_clones`](#define_clones) | Which of these rearrangements descend from the same original V(D)J recombination, and at what distance was that decided? |
 | [`describe_microscopy_image`](#describe_microscopy_image) | What is in this image file, and is it fit to measure? |
 | [`describe_single_cell_file`](#describe_single_cell_file) | What is in this single-cell file, and what can an analysis of it start from? |
 | [`enzyme_cut_counts`](#enzyme_cut_counts) | How many times does each enzyme cut this molecule? |
@@ -98,6 +101,7 @@ _Everything else a bench scientist asks of a sequence._
 | [`normalize_flow_cytometry_batch`](#normalize_flow_cytometry_batch) | Do the same populations sit at the same place on each channel across these samples, and if not, by how much must each be moved? |
 | [`normalize_flow_cytometry_cytonorm`](#normalize_flow_cytometry_cytonorm) | How must each batch be moved so that its control sample matches the others, and what does that do to the samples of that batch? |
 | [`place_sites_on_structure`](#place_sites_on_structure) | Where in the fold do these residues sit, and which of them are on an interface? |
+| [`quantify_pcr_for_publication`](#quantify_pcr_for_publication) | Which of these qPCR and digital PCR results can be published, with what uncertainty, and what must be reported with them? |
 | [`quantify_standard_curve`](#quantify_standard_curve) | What concentration does this sample's reading correspond to, and does the calibration curve pass? |
 | [`rank_reference_genes`](#rank_reference_genes) | Which candidate reference genes are most stable on this plate, by geNorm, NormFinder, BestKeeper, comparative delta-Ct and their consensus? |
 | [`read_eds_run`](#read_eds_run) | What run, plate, dyes and amplification curves does this QuantStudio .eds hold? |
@@ -106,6 +110,8 @@ _Everything else a bench scientist asks of a sequence._
 | [`read_structure`](#read_structure) | What is in this structure file: chains, sequences, ligands, solvent, disulfides, modified residues, B-factors, cell, resolution and experiment? |
 | [`record_composition`](#record_composition) | What is this record made of: molecular weight under its own topology, GC and AT, how unpredictable its residues are, and the per-symbol census? |
 | [`relative_expression`](#relative_expression) | How much does a gene's expression change between groups, by delta-delta-Ct, delta-Ct or the standard-curve model, with a significance test on request? |
+| [`repertoire_diversity`](#repertoire_diversity) | How diverse is this repertoire, how completely was it sampled, and which germline genes does it use? |
+| [`repertoire_mutations`](#repertoire_mutations) | How much somatic hypermutation does each read carry against its germline, and is it replacing amino acids or silent? |
 | [`reverse_complement`](#reverse_complement) | What is the reverse complement of this sequence, with its annotations carried over? |
 | [`scan_g_quadruplexes`](#scan_g_quadruplexes) | Where can one strand of this sequence fold into a G-quadruplex, how good is each candidate, and which gene does it sit by? |
 | [`scan_intrinsic_terminators`](#scan_intrinsic_terminators) | Which rho-independent terminators does this bacterial sequence carry, and how good is each hairpin and tail? |
@@ -988,6 +994,71 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 ```json
 {
   "name": "analyze_single_cells",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### assign_vdj
+
+**Assign vdj**: _Which germline V, D and J genes did this read rearrange, where are its framework and CDR regions, and is it productive?_
+
+Assign V, D and J germline genes to antibody or T-cell-receptor reads and return the AIRR Rearrangement row for each: the gene calls with identity and alignment, the framework and CDR regions, the junction and CDR3 in bases and amino acids, whether V and J are in frame, whether a stop codon interrupts the rearrangement, and whether the read is productive. The germline reference is an OGRDB germline set you hand over or name. Validated against IgBLAST 1.22.0 over every read of a real 454 IGH repertoire: 42 of 54 AIRR columns identical on all 5,900 reads, the rest on all but a handful, each pinned.
+
+<sub>read-only · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- IgBLAST's own search order and scoring: V first, then J, then D inside the window the V and J alignments leave.
+- The germline set's own region coordinates; a J's conserved codon comes from the set's `j_cdr3_end`.
+
+**Does not:**
+- A read whose V alignment does not reach the conserved cysteine gets no CDR3 and no productivity call, which is reported rather than guessed.
+- Amino-acid translation follows the read's own frame, so a read with an indel outside the junction can translate in a frame the germline does not.
+- The D call on a short junction is weak evidence: IgBLAST reports one and so does this, with the alignment to judge it by.
+
+**Validated:** against the reference implementation by 2 golden suites.
+
+**Reads bundled data:** immune-germlines
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `sequences` | any[] |  |  |  | the reads: a list of strings, or of `{ sequence_id, sequence }`. Leave unset to assign the open record. |
+| `germline_sets` | any[] |  |  |  | OGRDB germline sets as JSON, already in hand: what the panel passes from the sets the app bundles. Advanced. |
+| `germline_set_ids` | string |  |  |  | OGRDB germline set ids, comma separated, for OGRDB's API to answer (e.g. `9606.IGH_VDJ,9606.IGKappa_VJ`). The set's published version travels with the answer. |
+| `v_penalty` | number |  | `-1` | -5–-1 | mismatch penalty of the V search, IgBLAST's `-V_penalty`. Advanced. |
+| `min_d_match` | number |  | `5` | 3–20 | shortest D match that counts, IgBLAST's `-min_D_match`. Advanced. |
+| `num_alignments_v` | number |  | `3` | 1–50 | how many V alleles to report per read. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `rearrangements` | any |  | one AIRR Rearrangement row per read: sequence_id, v_call, d_call, j_call, their alignments and coordinates, fwr1-4 and cdr1-3 in bases and amino acids, junction, productive, vj_in_frame, stop_codon, and the CIGAR of each segment |
+| `assigned` | number |  | how many reads got a V call |
+| `unassigned` | number |  | how many reads got none |
+| `productive` | number |  | how many reads are productive: V and J in frame, no stop codon, no frameshift |
+| `reference` | any |  | which germline sets answered, with their published versions: the provenance of every call above |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "assign_vdj",
   "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
@@ -2610,6 +2681,77 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 ---
 
+### compare_genomes
+
+**Compare genomes**: _Which stretches and genes do these genomes share, which are inverted or missing, and which genomes are most alike?_
+
+Compare several genomes, plasmids, phages or gene clusters end to end (synteny): the stretches every pair shares with their identity, which of them are inverted or moved, the gene families the genomes have in common, the genes and regions only one has, and an order that puts alike genomes next to each other. Links are minimap2 alignments and genes are compared as proteins. For one pair base by base use `dot_plot` or `align_sequences`; for a tree use `build_tree`.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Each record is one replicon or cluster; the contigs of a draft are compared as separate genomes.
+- Genes are read from the records' CDS features under one genetic code.
+
+**Does not:**
+- A link is an alignment, not proof of common descent.
+- Two genes are linked by whole-protein identity, so a shared domain in otherwise different proteins is missed.
+- Genomes with thousands of genes are compared as DNA only.
+- A stretch across the origin of a circular record is joined back into one link, which then ends before it starts; a record marked linear is compared as written, so such a stretch stays two links.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `genomes` | string[] |  |  |  | the records to compare: wire several upstream records here, or list library document names or ids. Leave unset to use the open record and every DNA record of the project. |
+| `divergence` | `"asm5"` · `"asm10"` · `"asm20"` · `"map-ont"` |  | `"asm20"` |  | how unlike the genomes are, which sets how the aligner seeds and scores: nearly identical is strains around 0.1% apart (minimap2 asm5); close is around 1% apart (minimap2 asm10); related is several percent apart (minimap2 asm20); distant is around 10% apart (minimap2's default mode, map-ont). Values: asm5 (Nearly identical), asm10 (Close), asm20 (Related), map-ont (Distant). |
+| `min_length` | number |  | `200` | 0–100000 | shared stretches shorter than this in either genome are left out. In bp. |
+| `min_identity` | number |  | `0` | 0–100 | shared stretches less identical than this are left out. In %. |
+| `compare_genes` | boolean |  | `true` |  | compare the coding genes as proteins and group them into families. |
+| `gene_identity` | number |  | `30` | 5–100 | protein identity from which two genes are the same family. In %. Only when compare_genes is true. |
+| `genetic_code` | `1` · `2` · `3` · `4` · `5` · `6` · `9` · `10` · `11` · `12` · `13` · `14` · `15` · `16` · `21` · `22` · `23` · `24` · `25` · `26` · `27` · `28` · `29` · `30` · `31` · `32` · `33` |  | `11` |  | NCBI genetic code the genes are read with: 11 for bacteria, phages and plastids, 1 for nuclear genes. Values: 1 (1 · Standard), 2 (2 · Vertebrate Mitochondrial), 3 (3 · Yeast Mitochondrial), 4 (4 · Mold Mitochondrial, Protozoan Mitochondrial, Coelenterate Mitochondrial, Mycoplasma, Spiroplasma), 5 (5 · Invertebrate Mitochondrial), 6 (6 · Ciliate Nuclear, Dasycladacean Nuclear, Hexamita Nuclear), 9 (9 · Echinoderm Mitochondrial, Flatworm Mitochondrial), 10 (10 · Euplotid Nuclear), 11 (11 · Bacterial, Archaeal and Plant Plastid), 12 (12 · Alternative Yeast Nuclear), 13 (13 · Ascidian Mitochondrial), 14 (14 · Alternative Flatworm Mitochondrial), 15 (15 · Blepharisma Macronuclear), 16 (16 · Chlorophycean Mitochondrial), 21 (21 · Trematode Mitochondrial), 22 (22 · Scenedesmus obliquus Mitochondrial), 23 (23 · Thraustochytrium Mitochondrial), 24 (24 · Rhabdopleuridae Mitochondrial), 25 (25 · Candidate Division SR1 and Gracilibacteria), 26 (26 · Pachysolen tannophilus Nuclear), 27 (27 · Karyorelict Nuclear), 28 (28 · Condylostoma Nuclear), 29 (29 · Mesodinium Nuclear), 30 (30 · Peritrich Nuclear), 31 (31 · Blastocrithidia Nuclear), 32 (32 · Balanophoraceae Plastid), 33 (33 · Cephalodiscidae Mitochondrial). Only when compare_genes is true. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `links` | any |  | one row per shared stretch: the two genomes by index, start and end in each (0-based, end exclusive), whether it is inverted, matches, columns, identity, and its blocks between long insertions |
+| `pairs` | any |  | one row per pair of genomes: identity, percent of each covered, links, inversions and shared genes |
+| `families` | any |  | one row per gene family: its name, its members as [genome, gene] and how many genomes have it |
+| `genomes` | any |  | one row per genome: length, topology, GC, genes, the genes only it has and the stretches only it has |
+| `coreFamilies` | number |  | gene families found in every genome |
+| `inversions` | number |  | shared stretches that run the other way round |
+| `order` | any |  | genome indexes ordered so that genomes sharing the most sit together |
+| `linksTsv` | string |  | the links as a table, 1-based inclusive |
+| `genesTsv` | string |  | every gene with its family |
+| `pairsTsv` | string |  | the pairs as a table |
+| `explanation` | any |  | the derivation chain: conclusion, interpretation, cautions and machinery, generated from this run |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "compare_genomes",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
 ### compare_interfaces
 
 **Compare interfaces**: _Does this model complex put its chains together the way the native complex does, interface by interface, and how good is it by the CAPRI criteria?_
@@ -2828,7 +2970,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | `images` | any |  | one row per image: counts and medians over its objects |
 | `table` | string |  | every object of every image as CSV, the image named in the first column |
 | `dose_table` | string |  | the chosen reading of every image against its dose, one row per image; empty unless `doses` is given |
-| `chart` | object |  | nucleus-to-cytoplasm ratio and spots per cell, image by image in the order given |
+| `chart` | object or null |  | nucleus-to-cytoplasm ratio and spots per cell, image by image in the order given |
 | `chart.x` | number[] |  |  |
 | `chart.series` | object[] |  |  |
 | `chart.series[].name` | string |  |  |
@@ -2917,7 +3059,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 |---|---|---|---|
 | `distances` | any |  | strains, the matrix of allelic distances, and the loci each pair shares |
 | `edges` | any |  | the tree's branches: from, to, and the loci that differ |
-| `distance_matrix` | object |  | the allelic distances as a labelled matrix, ready to draw |
+| `distance_matrix` | object or null |  | the allelic distances as a labelled matrix, ready to draw |
 | `distance_matrix.rows` | string[] |  |  |
 | `distance_matrix.cols` | string[] |  |  |
 | `distance_matrix.values` | ((number or null)[])[] |  |  |
@@ -3269,6 +3411,101 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 ---
 
+### define_clones
+
+**Define clones**: _Which of these rearrangements descend from the same original V(D)J recombination, and at what distance was that decided?_
+
+Group rearrangements into clones: same V gene, same J gene, same junction length, then clustered by junction distance under single, average or complete linkage. The threshold can be read off the repertoire itself: the distance from each rearrangement to its nearest neighbor is bimodal, and the valley between the two modes is where clonal relatives stop. Validated against Change-O 1.3.5 (partition identical under single and average linkage), SciPy's own hierarchical clustering (all three linkages) and SHazaM 1.4.0 (the distances).
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- A clone shares a V gene, a J gene and a junction LENGTH: an indel in the junction makes a different clone, which is the published convention and not an approximation.
+- Distance is Hamming over the junction, normalized by its length.
+
+**Does not:**
+- Single linkage chains: a chain of near neighbours each a hair apart ends in one clone however far its ends are. `complete` refuses that and splits diversified lineages instead.
+- A junction carrying N or a gap is left unassigned rather than chained through its unknown positions.
+- The threshold is a property of the repertoire in hand. A repertoire with one mode has no valley, and this says so rather than returning a number from the middle of one mode.
+
+**Validated:** against the reference implementation by 3 golden suites.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `rearrangements` | object[] | **yes** |  |  | the AIRR rows to group: `assign_vdj`'s own output, or an AIRR Rearrangement TSV. |
+| `threshold` | number |  |  | 0–1 | the normalized junction distance at or under which two rearrangements are clonally related. Leave unset to read it off the distance-to-nearest distribution. |
+| `link` | `"single"` · `"average"` · `"complete"` |  | `"single"` |  | how a rearrangement is compared with a GROUP: any member, the mean, or every member. |
+| `model` | `"ham"` · `"aa"` |  | `"ham"` |  | nucleotide Hamming distance over the junction, or amino-acid distance over its translation. |
+| `mode` | `"gene"` · `"allele"` |  | `"gene"` |  | `gene` groups IGHV4-59*01 with *02; `allele` keeps them apart. |
+| `ambiguous` | `"set"` · `"first"` |  | `"set"` |  | whether a read with several gene calls links through all of them or only the first. Advanced. |
+| `max_missing` | number |  | `0` | 0–10 | how many non-ACGT bases a junction may carry before the read is left out. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `clones` | any |  | each clone: its id and the sequence ids in it, largest first |
+| `cloneCount` | number |  | how many clones were formed |
+| `cloneId` | any |  | sequence id to clone id, for joining back onto the rearrangement table |
+| `unassigned` | any |  | every rearrangement left out, with the reason: no junction, no V call, no J call, or ambiguous bases |
+| `threshold` | number |  | the distance clones were cut at, whether given or read off the data |
+| `distanceToNearest` | object or null |  | the distance-to-nearest distribution the threshold was read off, as a histogram |
+| `distanceToNearest.x` | number[] |  |  |
+| `distanceToNearest.series` | object[] |  |  |
+| `distanceToNearest.series[].name` | string |  |  |
+| `distanceToNearest.series[].y` | (number or null)[] |  |  |
+| `distanceToNearest.xLabel` | string |  |  |
+| `distanceToNearest.yLabel` | string |  |  |
+| `distanceToNearest.mark` | `"line"` · `"bar"` · `"point"` |  |  |
+| `distanceToNearest.title` | string |  |  |
+| `distanceToNearest.rules` | object[] |  |  |
+| `distanceToNearest.rules[].y` | number |  |  |
+| `distanceToNearest.rules[].label` | string |  |  |
+| `distanceToNearest.xScale` | `"linear"` · `"log"` |  |  |
+| `distanceToNearest.xRules` | object[] |  |  |
+| `distanceToNearest.xRules[].x` | number |  |  |
+| `distanceToNearest.xRules[].label` | string |  |  |
+| `distanceToNearest.xRules[].name` | string |  |  |
+| `distanceToNearest.points` | object[] |  |  |
+| `distanceToNearest.points[].name` | string |  |  |
+| `distanceToNearest.points[].x` | number[] |  |  |
+| `distanceToNearest.points[].y` | number[] |  |  |
+| `distanceToNearest.points[].excluded` | boolean[] |  |  |
+| `distanceToNearest.points[].flagged` | boolean[] |  |  |
+| `distanceToNearest.points[].low` | (number or null)[] |  |  |
+| `distanceToNearest.points[].high` | (number or null)[] |  |  |
+| `distanceToNearest.points[].places` | string[] |  |  |
+| `distanceToNearest.bands` | object[] |  |  |
+| `distanceToNearest.bands[].name` | string |  |  |
+| `distanceToNearest.bands[].low` | (number or null)[] |  |  |
+| `distanceToNearest.bands[].high` | (number or null)[] |  |  |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "define_clones",
+  "arguments": {
+    "rearrangements": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
 ### describe_microscopy_image
 
 **Describe microscopy image**: _What is in this image file, and is it fit to measure?_
@@ -3594,7 +3831,7 @@ Estimate the non-synonymous (dN) and synonymous (dS) substitution rates and thei
 
 | Argument | Type | Required | Default | Range | Description |
 |---|---|---|---|---|---|
-| `sequences` | string[] |  |  |  | the aligned coding sequences, gaps kept as '-': a library file of aligned records named as a whole, wired alignment rows ({ name, sequence } or { name, aligned }), or gapped sequence strings. |
+| `sequences` | any[] |  |  |  | the aligned coding sequences, gaps kept as '-': a library file of aligned records named as a whole, wired alignment rows ({ name, sequence } or { name, aligned }), or gapped sequence strings. |
 | `alignment_fasta` | string |  |  |  | an aligned coding-sequence FASTA, when there is no upstream alignment to wire; every record the same length, a multiple of 3. |
 | `method` | `"NG86"` · `"LWL85"` · `"LWL85m"` · `"LPB93"` · `"YN00"` · `"GY94"` |  | `"YN00"` |  | the estimator. Values: NG86 (Nei–Gojobori 1986), LWL85 (Li–Wu–Luo 1985), LWL85m (Li–Wu–Luo 1985, modified), LPB93 (Li 1993 / Pamilo–Bianchi 1993), YN00 (Yang–Nielsen 2000), GY94 (Goldman–Yang 1994 (ML)). |
 | `genetic_code_id` | number |  | `1` | 1–33 | NCBI `transl_table` id the codons are read with. |
@@ -6829,7 +7066,7 @@ The McDonald-Kreitman test of neutrality on a codon alignment whose sequences ar
 
 | Argument | Type | Required | Default | Range | Description |
 |---|---|---|---|---|---|
-| `sequences` | string[] |  |  |  | the aligned coding sequences, gaps kept as '-': a library file of aligned records named as a whole, wired alignment rows ({ name, sequence } or { name, aligned }), or gapped sequence strings. |
+| `sequences` | any[] |  |  |  | the aligned coding sequences, gaps kept as '-': a library file of aligned records named as a whole, wired alignment rows ({ name, sequence } or { name, aligned }), or gapped sequence strings. |
 | `alignment_fasta` | string |  |  |  | an aligned coding-sequence FASTA, when there is no upstream alignment to wire; every record the same length, a multiple of 3. |
 | `groups` | string[] |  |  |  | the species or population each sequence belongs to, one label per sequence in the same order; groups are formed in the order the labels are first seen. |
 | `group_from_name` | string |  | `"_"` |  | instead of labels: a separator, and the group is the part of each record name before its first occurrence (`_` turns Dmel_1 and Dmel_2 into Dmel). |
@@ -7282,7 +7519,7 @@ Place residue positions a result singles out -- positively selected codons, CDR 
 | Argument | Type | Required | Default | Range | Description |
 |---|---|---|---|---|---|
 | `structure` | string | **yes** |  |  | the structure, as PDB or PDBx/mmCIF text. |
-| `sites` | string[] | **yes** |  |  | the positions to place: wire a `residueSites` output (selected codons, CDR positions), or type positions as numbers. Each is `{ position, label?, value? }`, or a bare number. |
+| `sites` | any[] | **yes** |  |  | the positions to place: wire a `residueSites` output (selected codons, CDR positions), or type positions as numbers. Each is `{ position, label?, value? }`, or a bare number. |
 | `chain` | string |  |  |  | author chain id the positions are numbered on (the first chain when empty; _ for a blank id). |
 | `numbering` | `"sequential"` · `"author"` · `"aligned"` |  | `"sequential"` |  | how a position is read against the chain: `sequential` counts its amino-acid residues from 1, `author` reads the residue numbers the file carries, `aligned` maps them through a global alignment of `reference_sequence` to the chain. Values: sequential (Sequential along the chain), author (Author residue numbers), aligned (Aligned to the chain). |
 | `reference_sequence` | string |  |  |  | the protein sequence the positions belong to, which `aligned` maps onto the chain: wire the record or row the sites came from. A construct the structure does not hold exactly (an initiator methionine, a tag, an unresolved loop) is what this is for. |
@@ -7313,6 +7550,90 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "arguments": {
     "structure": "<string>",
     "sites": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### quantify_pcr_for_publication
+
+**Quantify PCR for publication**: _Which of these qPCR and digital PCR results can be published, with what uncertainty, and what must be reported with them?_
+
+Raw qPCR and/or digital PCR to a result that survives review. Calls Cq from the curves (or takes yours), quantifies every sample against its standard curve or by partition counts with an interval, runs the acceptance checks MIQE 2.0, dMIQE 2020 and the ENGL method criteria ask for, and gives each sample a pass or a fail with the reason. A sample that fails carries no quantity. Where qPCR and digital PCR measured the same sample it says whether they agree and which value is better supported. Returns the results file, the methods paragraph, and the MIQE and dMIQE checklists with the items the run can answer already filled. Absolute quantities only: `relative_expression` and `normalize_across_runs` do fold changes.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- The copies assigned to the standards are right; no check here can see an error in them.
+- A sample named the same in both tables is the same material.
+- The partition and template volumes given are the ones used.
+
+**Does not:**
+- The acceptance limits are published defaults for method validation, and each can be changed; the methods paragraph states the ones used.
+- Says nothing about extraction, inhibition, primer specificity or the biology; those stay on the checklists for the author.
+- The interval of a single digital PCR well covers counting error only.
+
+**Validated:** against the reference implementation by 3 golden suites.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `qpcr_plate` | string |  |  |  | the qPCR plate, one row per well with a header: `Well,Sample,Target,Role,Quantity`, plus `Cq` when no curves are given. Role is unknown, standard, ntc, nrt or positive (instrument spellings are read); Quantity is a standard's copies per reaction. `Dilution` (10 for 1:10) and `Excluded` (the reason) are optional. `read_rdml_run` with table `plate` makes it from an instrument file. |
+| `qpcr_curves` | string |  |  |  | the raw amplification curves, `Cycle,<well>,<well>...`. With them the Cq values are called here and a well that only drifted is told from one that amplified. |
+| `dpcr_wells` | string |  |  |  | digital PCR wells, `Well,Sample,Target,Role,Positives,Partitions`. Instrument column names are read as printed, and a sample named NTC counts as a no-template control. |
+| `qpcr_template_ul` | number |  | `0` | 0–200 | template in each qPCR reaction. Left at 0, qPCR results stay in copies per reaction and are not compared with digital PCR. In µL. |
+| `partition_volume_nl` | number |  | `0.85` | 0.01–10 | mean volume of one partition, a constant of the platform (Bio-Rad QX200 approx 0.85 nL). In nL. |
+| `dpcr_reaction_ul` | number |  | `20` | 1–200 | digital PCR reaction volume as prepared, the one the template went into. In µL. |
+| `dpcr_template_ul` | number |  | `0` | 0–200 | template in each digital PCR reaction. Left at 0, digital results stay in copies per reaction. In µL. |
+| `template_kind` | `"dna"` · `"rna"` |  | `"dna"` |  | what the template was. RNA adds the no-RT control to the checks. Values: rna (RNA (cDNA)). |
+| `ntc_rule` | `"compare"` · `"any"` |  | `"compare"` |  | what an amplified control does. `compare` fails a sample when the control's signal is more than half the width of that sample's interval; `any` fails every sample of the assay, as a diagnostic test needs. Values: compare (Fail when it could change the result), any (Fail on any amplification (diagnostic)). |
+| `require_ntc` | boolean |  | `true` |  | fail an assay that has no no-template control. |
+| `max_rsd` | number |  | `0.25` | 0.01–1 | largest relative standard deviation of quantity between replicates, as a fraction (ENGL 2015: 0.25). |
+| `min_replicates` | number |  | `2` | 1–12 | fewest qPCR replicates a sample may have. |
+| `min_dpcr_wells` | number |  | `1` | 1–12 | fewest digital PCR wells a sample may have. |
+| `slope_min` | number |  | `-3.6` | -6–-2.5 | steepest standard-curve slope accepted (ENGL 2015: -3.6). Advanced. |
+| `slope_max` | number |  | `-3.1` | -5–-2 | shallowest standard-curve slope accepted (ENGL 2015: -3.1). Advanced. |
+| `min_r2` | number |  | `0.98` | 0.5–1 | lowest standard-curve R squared accepted (ENGL 2015: 0.98). Advanced. |
+| `min_copies` | number |  | `10` | 0–10000 | fewest copies per qPCR reaction that count as quantified (MIQE 2.0: 10). Advanced. |
+| `min_partitioned_fraction` | number |  | `0.3` | 0–1 | smallest share of a digital reaction that must have been read; wells under it are left out (ENGL 2019: 0.3). Advanced. |
+| `negative_partitions` | number |  | `2` | 0–100 | most positive partitions a well may have and still count as negative (ENGL 2019: 2). Advanced. |
+| `cq_model` | `"l5"` · `"l4"` |  | `"l5"` |  | the curve Cq is read from; the other is tried when this one misses a well. Values: l5 (Five-parameter logistic), l4 (Four-parameter logistic). Advanced. |
+| `conf_level` | number |  | `0.95` | 0.5–0.9999 | confidence level of every interval. Advanced. |
+| `miqe_answers` | object |  | `{}` |  | your own MIQE 2.0 answers by item id, as `miqe_checklist` takes them; they win over what the run fills in. Advanced. |
+| `dmiqe_answers` | object |  | `{}` |  | your own dMIQE 2020 answers by item id, in the same shape. Ids run section.item (1 Specimen · 2 Nucleic acid extraction · 3 Nucleic acid assessment and storage · 4 Nucleic acid modification · 5 Reverse transcription · 6 dPCR oligonucleotides design and target information · 7 dPCR protocol · 8 Assay validation · 9 Data analysis). Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `samples` | any |  | one row per sample, assay and method: verdict (usable, not-detected or unusable), the reason, every check with its source, and the quantity with its interval, which is null unless the sample passed |
+| `comparisons` | any |  | samples measured by both methods: whether they agree, by how much, which value is better supported and why |
+| `assays` | any |  | each assay's standard curve, controls and checks |
+| `csv` | string |  | the results file |
+| `methods` | string |  | the methods paragraph, written from the run and its settings |
+| `checklists` | any |  | the MIQE 2.0 and dMIQE 2020 checklists for the methods used, as a TSV each, with the item ids the run answered and the ones still owed |
+| `report` | string |  | everything above as one Markdown document |
+| `wells` | any |  | every qPCR well with the Cq used, or why it has none |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "quantify_pcr_for_publication",
+  "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
@@ -7883,6 +8204,192 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
     "ct_table": "<string>",
     "groups": "<string>",
     "reference_group": "<string>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### repertoire_diversity
+
+**Repertoire diversity**: _How diverse is this repertoire, how completely was it sampled, and which germline genes does it use?_
+
+Read a repertoire's shape: clone abundance, the rank-abundance curve with a confidence interval over coverage-corrected shares, Hill diversity across the order grid (richness, exponential Shannon, inverse Simpson and beyond), Good-Turing sample coverage, Chao1 richness, rarefaction to a shallower depth, germline gene usage at allele, gene or family level per sequence or per clone, the V-J pairing matrix, and the CDR3 length spectrum both whole and split by the V gene that made each length. Validated against Alakazam 1.6.0 over every clone and every read of the golden repertoire.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Clones are the unit of diversity: a clone sequenced forty times is one lineage, not forty.
+
+**Does not:**
+- Diversity at one order is one number about one sample. Two repertoires are comparable only at the same sequencing depth, which is what rarefaction and coverage are for.
+- The rank-abundance interval is the multinomial standard deviation Alakazam's bootstrap estimates, computed in closed form rather than resampled: it is the same quantity and is reproducible, where a bootstrap with no seed is not. Diversity at each order carries no interval.
+- The pairing matrix is the pairs the sample saw. A pair absent from it is a pair not sequenced, which at this depth is not the same as a pair the repertoire lacks.
+- Gene usage per clone takes the clone's most common gene, because one lineage used one gene and its members' disagreements are sequencing error.
+
+**Validated:** against the reference implementation by 3 golden suites.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `rearrangements` | object[] | **yes** |  |  | the AIRR rows, carrying `clone_id`: join `define_clones`' output onto them, or pass a table that already has it. |
+| `clone_id` | object |  |  |  | sequence id to clone id, as `define_clones` returns it, when the rows do not carry it. Advanced. |
+| `gene_level` | `"allele"` · `"gene"` · `"family"` |  | `"gene"` |  | how finely to count germline gene usage. |
+| `per_clone` | boolean |  | `true` |  | count gene usage once per clone rather than once per read. |
+| `rarefy_to` | number |  |  | ≥ 1 | sample depth to rarefy richness to, for comparing with a shallower repertoire. Leave unset to skip. Advanced. |
+| `ci` | number |  | `0.95` | 0.5–0.999 | confidence level for the rank-abundance interval. Advanced. |
+| `spectratype_top` | number |  | `4` | 1–40 | how many V genes the CDR3 spectrum names before gathering the rest under Other. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `clones` | number |  | how many clones the repertoire holds |
+| `abundance` | any |  | each clone's size and proportion, largest first |
+| `diversityCurve` | object or null |  | Hill diversity against order: richness at 0, exponential Shannon at 1, inverse Simpson at 2 |
+| `diversityCurve.x` | number[] |  |  |
+| `diversityCurve.series` | object[] |  |  |
+| `diversityCurve.series[].name` | string |  |  |
+| `diversityCurve.series[].y` | (number or null)[] |  |  |
+| `diversityCurve.xLabel` | string |  |  |
+| `diversityCurve.yLabel` | string |  |  |
+| `diversityCurve.mark` | `"line"` · `"bar"` · `"point"` |  |  |
+| `diversityCurve.title` | string |  |  |
+| `diversityCurve.rules` | object[] |  |  |
+| `diversityCurve.rules[].y` | number |  |  |
+| `diversityCurve.rules[].label` | string |  |  |
+| `diversityCurve.xScale` | `"linear"` · `"log"` |  |  |
+| `diversityCurve.xRules` | object[] |  |  |
+| `diversityCurve.xRules[].x` | number |  |  |
+| `diversityCurve.xRules[].label` | string |  |  |
+| `diversityCurve.xRules[].name` | string |  |  |
+| `diversityCurve.points` | object[] |  |  |
+| `diversityCurve.points[].name` | string |  |  |
+| `diversityCurve.points[].x` | number[] |  |  |
+| `diversityCurve.points[].y` | number[] |  |  |
+| `diversityCurve.points[].excluded` | boolean[] |  |  |
+| `diversityCurve.points[].flagged` | boolean[] |  |  |
+| `diversityCurve.points[].low` | (number or null)[] |  |  |
+| `diversityCurve.points[].high` | (number or null)[] |  |  |
+| `diversityCurve.points[].places` | string[] |  |  |
+| `diversityCurve.bands` | object[] |  |  |
+| `diversityCurve.bands[].name` | string |  |  |
+| `diversityCurve.bands[].low` | (number or null)[] |  |  |
+| `diversityCurve.bands[].high` | (number or null)[] |  |  |
+| `coverage` | number |  | Good-Turing sample coverage: the share of the repertoire the sample represents |
+| `chao1` | number |  | Chao1 estimate of the clones the repertoire holds, sampled and unsampled |
+| `geneUsage` | any |  | germline gene usage at the level asked for, with counts and proportions |
+| `cdr3Spectrum` | object or null |  | how many rearrangements carry each CDR3 length |
+| `cdr3Spectrum.x` | number[] |  |  |
+| `cdr3Spectrum.series` | object[] |  |  |
+| `cdr3Spectrum.series[].name` | string |  |  |
+| `cdr3Spectrum.series[].y` | (number or null)[] |  |  |
+| `cdr3Spectrum.xLabel` | string |  |  |
+| `cdr3Spectrum.yLabel` | string |  |  |
+| `cdr3Spectrum.mark` | `"line"` · `"bar"` · `"point"` |  |  |
+| `cdr3Spectrum.title` | string |  |  |
+| `cdr3Spectrum.rules` | object[] |  |  |
+| `cdr3Spectrum.rules[].y` | number |  |  |
+| `cdr3Spectrum.rules[].label` | string |  |  |
+| `cdr3Spectrum.xScale` | `"linear"` · `"log"` |  |  |
+| `cdr3Spectrum.xRules` | object[] |  |  |
+| `cdr3Spectrum.xRules[].x` | number |  |  |
+| `cdr3Spectrum.xRules[].label` | string |  |  |
+| `cdr3Spectrum.xRules[].name` | string |  |  |
+| `cdr3Spectrum.points` | object[] |  |  |
+| `cdr3Spectrum.points[].name` | string |  |  |
+| `cdr3Spectrum.points[].x` | number[] |  |  |
+| `cdr3Spectrum.points[].y` | number[] |  |  |
+| `cdr3Spectrum.points[].excluded` | boolean[] |  |  |
+| `cdr3Spectrum.points[].flagged` | boolean[] |  |  |
+| `cdr3Spectrum.points[].low` | (number or null)[] |  |  |
+| `cdr3Spectrum.points[].high` | (number or null)[] |  |  |
+| `cdr3Spectrum.points[].places` | string[] |  |  |
+| `cdr3Spectrum.bands` | object[] |  |  |
+| `cdr3Spectrum.bands[].name` | string |  |  |
+| `cdr3Spectrum.bands[].low` | (number or null)[] |  |  |
+| `cdr3Spectrum.bands[].high` | (number or null)[] |  |  |
+| `abundanceCurve` | any |  | the rank-abundance curve: every clone's coverage-corrected share against its rank, with the confidence interval and the clones the sample is inferred to have missed |
+| `genePairing` | any |  | the V-J pairing matrix: how often each V gene was rearranged with each J gene |
+| `spectratypeByGene` | any |  | the CDR3 length spectrum with each length split by the V gene that made it |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "repertoire_diversity",
+  "arguments": {
+    "rearrangements": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### repertoire_mutations
+
+**Repertoire mutations**: _How much somatic hypermutation does each read carry against its germline, and is it replacing amino acids or silent?_
+
+Count somatic hypermutation against each read's own germline: replacement and silent mutations, their rate over the positions that could be read, and the breakdown by framework and CDR region, with every mutation listed by position and base change. A mutation involving a stop codon in either direction is counted as neither replacement nor silent. Validated against SHazaM 1.4.0: the counts agree read for read over all 5,900 reads of the golden repertoire.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- The germline alignment the assignment produced: mutations are counted against the read's own germline, not against a consensus.
+- A mutation is classified in its CODON, so the same base change can be replacement in one read and silent in another.
+
+**Does not:**
+- A codon whose germline bases are not all readable is not classified: the junction's germline N run would otherwise score as silent at every position.
+- The frequency's denominator counts the positions that could be compared, which differs from SHazaM's by at most two positions in three hundred (the counts themselves are identical).
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `rearrangements` | object[] | **yes** |  |  | the AIRR rows: `assign_vdj`'s own output, or an AIRR Rearrangement TSV. |
+| `by_region` | boolean |  | `true` |  | break the counts down by framework and CDR region. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `mutations` | any |  | per read: replacement and silent counts, the positions compared, the rate, every mutation with its position and base change, and the per-region breakdown |
+| `replacement` | number |  | replacement mutations over the whole set |
+| `silent` | number |  | silent mutations over the whole set |
+| `ratio` | number or null |  | replacement over silent, which no choice of denominator can change. null when nothing is silent |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "repertoire_mutations",
+  "arguments": {
+    "rearrangements": [],
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
@@ -9110,7 +9617,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 | `summary` | any |  | the movie as one row: tracks, divisions, nuclei at both ends, median speed, displacement and straightness, and the exponent of the mean squared displacement |
 | `table` | string |  | one CSV row per track: when, how far, how fast, how straight, and its parent |
 | `points` | string |  | one CSV row per nucleus per time point: its track, position, size, brightness and ratio |
-| `overTime` | object |  | nuclei at each time point, and the median nucleus-to-cytoplasm ratio when a second stain was measured |
+| `overTime` | object or null |  | nuclei at each time point, and the median nucleus-to-cytoplasm ratio when a second stain was measured |
 | `overTime.x` | number[] |  |  |
 | `overTime.series` | object[] |  |  |
 | `overTime.series[].name` | string |  |  |

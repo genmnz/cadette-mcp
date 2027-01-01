@@ -298,7 +298,7 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | The question | Tool | Required arguments |
 |---|---|---|
 | How many replicates does a planned test need to detect an effect, or what power, detectable effect or significance level does a fixed design give? | [`calculate_power`](tools/design.md#calculate_power) | `test` |
-| How many biological replicates, or how much sequencing depth, does an RNA-seq comparison need to detect a fold change in one gene? | [`calculate_rnaseq_power`](tools/design.md#calculate_rnaseq_power) | `depth` |
+| How many biological replicates, or how much sequencing depth, does an RNA-seq comparison need to detect a fold change in one gene? | [`calculate_rnaseq_power`](tools/design.md#calculate_rnaseq_power) | none by name; see its entry |
 | How large is the effect in pilot data, standardized, with a confidence interval, ready to size the full experiment? | [`estimate_effect_size`](tools/design.md#estimate_effect_size) | `table`, `value` |
 | For an RNA-seq experiment testing thousands of genes at a target false discovery rate, how many biological replicates per group are needed, and what power does a given number give? | [`plan_rnaseq_experiment`](tools/pipelines.md#plan_rnaseq_experiment) | none by name; see its entry |
 | Which candidates in a table does no other candidate beat on every objective at once, how deep does each of the rest sit, and which candidate beats it? | [`rank_tradeoffs`](tools/design.md#rank_tradeoffs) | `table` |
@@ -377,6 +377,7 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | The question | Tool | Required arguments |
 |---|---|---|
 | Which predicted fragment does each measured band account for, and what is missing? | [`account_measured_bands`](tools/analyze.md#account_measured_bands) | `measured`, `predicted`, `error_profile` |
+| Which digest shows whether this clone is the right one, and what will I see if it is not? | [`plan_diagnostic_digest`](tools/cloning.md#plan_diagnostic_digest) | none by name; see its entry |
 | Which bands, and in which DNA form, does a ladder, plasmid, digest or PCR lane of this molecule give? | [`run_gel_lane`](tools/cloning.md#run_gel_lane) | `source` |
 
 ### Gibson & LIC
@@ -420,6 +421,7 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 
 | The question | Tool | Required arguments |
 |---|---|---|
+| What is the complete, evidenced record of this construct, and what is missing from it? | [`assemble_construct_dossier`](tools/cloning.md#assemble_construct_dossier) | none by name; see its entry |
 | Were these two constructs built the same way, step by step? | [`compare_constructions`](tools/pipelines.md#compare_constructions) | `against` |
 | Write this construct's recorded build as the document named. | [`export_construction_record`](tools/pipelines.md#export_construction_record) | none by name; see its entry |
 | What was this construct built from, by which recorded operations? | [`get_construction_history`](tools/pipelines.md#get_construction_history) | none by name; see its entry |
@@ -429,12 +431,14 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 
 | The question | Tool | Required arguments |
 |---|---|---|
+| What does Addgene need to accept this construct, and what is still missing? | [`build_deposit_pack`](tools/pipelines.md#build_deposit_pack) | none by name; see its entry |
 | What flat file and manifest does ENA's Webin-CLI take for this record, and what would its validator refuse? | [`build_ena_submission`](tools/design.md#build_ena_submission) | `genbank` |
 
 ### Primer design
 
 | The question | Tool | Required arguments |
 |---|---|---|
+| What exactly do I upload to order these oligos, and what in the design cannot be ordered as it stands? | [`build_oligo_order_pack`](tools/cloning.md#build_oligo_order_pack) | `oligos`, `names` |
 | Which BSP or MSP primers work on the bisulfite-converted strands, and where are the CpG islands? | [`design_bisulfite_primers`](tools/amplify.md#design_bisulfite_primers) | none by name; see its entry |
 | Which hybrid degenerate-core primers does a block of aligned protein give, for homologues too diverged for nucleotide design? | [`design_codehop`](tools/amplify.md#design_codehop) | `table` |
 | In which wells, in the supplier's own fill order, does an oligo set go on a plate order? | [`design_oligo_plate_order`](tools/design.md#design_oligo_plate_order) | `oligos`, `names` |
@@ -464,6 +468,7 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | What is the template concentration in each ddPCR well, from the raw droplet amplitudes rather than the instrument's count? | [`gate_droplets`](tools/qpcr.md#gate_droplets) | `files` |
 | How much is each target changed against the controls, once several reference genes and the differences between plates are accounted for? | [`normalize_across_runs`](tools/analyze.md#normalize_across_runs) | `cq_table`, `reference_genes`, `control_samples` |
 | What DNA do I order as the standard for this assay, and how do I dilute it to known copies per reaction? | [`plan_qpcr_standards`](tools/qpcr.md#plan_qpcr_standards) | none by name; see its entry |
+| Which of these qPCR and digital PCR results can be published, with what uncertainty, and what must be reported with them? | [`quantify_pcr_for_publication`](tools/analyze.md#quantify_pcr_for_publication) | none by name; see its entry |
 | What run, plate, dyes and amplification curves does this QuantStudio .eds hold? | [`read_eds_run`](tools/analyze.md#read_eds_run) | none by name; see its entry |
 | What amplification curve and Cq will a singleplex hydrolysis-probe qPCR assay draw, from its sequences and thermocycling programme? | [`simulate_taqman_curve`](tools/qpcr.md#simulate_taqman_curve) | `amplicon`, `forward_primer`, `reverse_primer`, `probe` |
 
@@ -480,6 +485,7 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | What knockout efficiency does DeepHF predict for each guide under this nuclease and promoter? | [`crispr_score_deephf`](tools/crispr.md#crispr_score_deephf) | `protospacers` |
 | What indel frequency does DeepSpCas9 predict for each 30-nt context? | [`crispr_score_deepspcas9`](tools/crispr.md#crispr_score_deepspcas9) | `contexts` |
 | What does Rule Set 3 predict for each guide, under the tracrRNA it will be expressed with? | [`crispr_score_rule_set_3`](tools/crispr.md#crispr_score_rule_set_3) | `contexts` |
+| What exact molecule do I order to make this edit by homology-directed repair, and will the vendor make it? | [`design_knock_in_donor`](tools/design.md#design_knock_in_donor) | `edit_at` |
 | Which phages, plasmids or host loci do this genome's CRISPR spacers target, and what motif flanks the protospacers? | [`find_crispr_spacer_targets`](tools/crispr.md#find_crispr_spacer_targets) | none by name; see its entry |
 | Which sgRNA scaffolds has this workbench sourced, for which nucleases, from which publication? | [`list_sgrna_scaffolds`](tools/crispr.md#list_sgrna_scaffolds) | none by name; see its entry |
 | How abundant is each indel size in the edited population (TIDE)? | [`tide_quantify_indels`](tools/crispr.md#tide_quantify_indels) | `control`, `edited`, `guide` |
@@ -563,6 +569,7 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | The question | Tool | Required arguments |
 |---|---|---|
 | Replace the open read's calls with TraceTuner's. | [`adopt_trace_calls`](tools/sequencing.md#adopt_trace_calls) | none by name; see its entry |
+| Which of these Sanger reads come from the same molecule, which strand is each on, and what contig does each set make? | [`assemble_sanger_pool`](tools/cloning.md#assemble_sanger_pool) | `reads` |
 | Write this read in the format named. | [`export_trace`](tools/pipelines.md#export_trace) | none by name; see its entry |
 | What bases, qualities and trim bounds does this Sanger trace carry? | [`load_trace`](tools/analyze.md#load_trace) | none by name; see its entry |
 | What Phred quality does each of this trace's calls earn, measured from its peaks? | [`recompute_trace_quality`](tools/sequencing.md#recompute_trace_quality) | none by name; see its entry |
@@ -574,8 +581,11 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | The question | Tool | Required arguments |
 |---|---|---|
 | How does one sequencing read align to the reference, as two gapped rows? | [`align_read`](tools/phylo.md#align_read) | `read` |
+| Do these sequencing reads show that this construct is the one on the map, base by base? | [`certify_construct`](tools/sequencing.md#certify_construct) | none by name; see its entry |
 | Which Golden Braid, MoClo or Yeast ToolKit grammar, position and level does this record represent? | [`classify_grammar_part`](tools/cloning.md#classify_grammar_part) | none by name; see its entry |
 | Which plasmids, actions and gels does a notebook entry refer to? | [`notebook_cross_refs`](tools/data.md#notebook_cross_refs) | `body_md` |
+| Which PCR or digest, read on which gel, tells a correct clone from every wrong one this cloning can make? | [`plan_colony_screen`](tools/cloning.md#plan_colony_screen) | none by name; see its entry |
+| Which sequencing reactions, with which primers, read every base of this construct that is still open? | [`plan_primer_walk`](tools/sequencing.md#plan_primer_walk) | none by name; see its entry |
 | Is a disappointing read the clone's fault or the run's, from the provider's coverage table or summary? | [`read_sequencing_qc`](tools/sequencing.md#read_sequencing_qc) | `text` |
 | Does a sequencing read verify the reference, and which differences does it show? | [`verify_read`](tools/sequencing.md#verify_read) | `aligned_read`, `aligned_ref`, `target_len` |
 
@@ -839,6 +849,12 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | What does this file support, read before any question is asked? | [`synthesize_flow_cytometry`](tools/analyze.md#synthesize_flow_cytometry) | none by name; see its entry |
 | Which cell types sit next to each other more, or less, often than a random arrangement of the same cells? | [`test_cytometry_spatial_interactions`](tools/analyze.md#test_cytometry_spatial_interactions) | none by name; see its entry |
 
+### Bench calculations
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| What do I pipette, in what order, to set this build up at the bench? | [`plan_reaction_setup_sheet`](tools/chem.md#plan_reaction_setup_sheet) | none by name; see its entry |
+
 ### Everyday sequence work
 
 | The question | Tool | Required arguments |
@@ -862,6 +878,52 @@ tool declares it answers. It is generated from the live server, so a new tool ap
 | The question | Tool | Required arguments |
 |---|---|---|
 | Which bundled sample files can a project start from? | [`list_samples`](tools/data.md#list_samples) | none by name; see its entry |
+
+### Clone picks
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| Which of these edited clones should be carried forward, and which discarded or read again? | [`pick_edited_clones`](tools/sequencing.md#pick_edited_clones) | `control`, `clones`, `guides` |
+
+### Design check
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| Should this construct, assembly or primer set go to the bench, and what exactly would I change so it can? | [`check_design`](tools/cloning.md#check_design) | none by name; see its entry |
+
+### Genome comparison
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| Which stretches and genes do these genomes share, which are inverted or missing, and which genomes are most alike? | [`compare_genomes`](tools/analyze.md#compare_genomes) | none by name; see its entry |
+
+### Immune repertoire
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| Which germline V, D and J genes did this read rearrange, where are its framework and CDR regions, and is it productive? | [`assign_vdj`](tools/analyze.md#assign_vdj) | none by name; see its entry |
+| Which of these rearrangements descend from the same original V(D)J recombination, and at what distance was that decided? | [`define_clones`](tools/analyze.md#define_clones) | `rearrangements` |
+| Within this clone, which sequence gave rise to which, and how many mutations lie on each branch? | [`lineage_tree`](tools/phylo.md#lineage_tree) | `rearrangements` |
+| How diverse is this repertoire, how completely was it sampled, and which germline genes does it use? | [`repertoire_diversity`](tools/analyze.md#repertoire_diversity) | `rearrangements` |
+| How much somatic hypermutation does each read carry against its germline, and is it replacing amino acids or silent? | [`repertoire_mutations`](tools/analyze.md#repertoire_mutations) | `rearrangements` |
+
+### Strain archive
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| What do I grow, what do I mix it with, where does the vial go, and what does the log say it rests on? | [`plan_glycerol_stock`](tools/cloning.md#plan_glycerol_stock) | none by name; see its entry |
+
+### Transformation
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| Which plates do I pour, how much do I spread on them, and what do I plate beside them? | [`plan_transformation_selection`](tools/cloning.md#plan_transformation_selection) | none by name; see its entry |
+
+### Variant shortlist
+
+| The question | Tool | Required arguments |
+|---|---|---|
+| Which calls in this cohort are worth bench time, what does each one rest on, and what experiment would settle it? | [`shortlist_cohort_variants`](tools/variants.md#shortlist_cohort_variants) | `vcf` |
 <!-- REST:END -->
 
 ## How much of this was checked by running it

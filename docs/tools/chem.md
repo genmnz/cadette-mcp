@@ -2,7 +2,7 @@
 
 _Molecules, conformers, scaffolds, reactions, chemical space and library screening._
 
-16 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+17 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
@@ -21,6 +21,7 @@ _Molecules, conformers, scaffolds, reactions, chemical space and library screeni
 | [`map_chemical_space`](#map_chemical_space) | Where does each molecule sit on the principal components of the property table or fingerprint bits? |
 | [`map_reaction_atoms`](#map_reaction_atoms) | Which reactant atom does each product atom come from? |
 | [`matched_molecular_pairs`](#matched_molecular_pairs) | Which pairs of these molecules differ by one small change? |
+| [`plan_reaction_setup_sheet`](#plan_reaction_setup_sheet) | What do I pipette, in what order, to set this build up at the bench? |
 | [`scaffold_network`](#scaffold_network) | What is the scaffold network of these molecules? |
 | [`search_molecule_library`](#search_molecule_library) | Which of these molecules contain this SMARTS substructure? |
 | [`write_structure_library`](#write_structure_library) | Write these molecules as one structure file. |
@@ -756,6 +757,97 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
   "name": "matched_molecular_pairs",
   "arguments": {
     "molecules": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### plan_reaction_setup_sheet
+
+**Plan reaction setup sheet**: _What do I pipette, in what order, to set this build up at the bench?_
+
+Turn a planned cloning or PCR build into the sheet somebody takes to the bench and pipettes from: every stage of the build as its own reaction, each component with the stock it comes from and its volume per reaction, a master mix scaled to the number of reactions with the overage stated, the vendor's own cycling or incubation program, and the order the components go in. The amplification scales the polymerase vendor's own published columns and its cycling comes from that product's datasheet; the digest's buffer, temperature and heat inactivation are read off NEB's reaction-conditions chart for the enzymes actually in the tube; the ligation and assembly reactions come from NEB's M0202, E1601 and E2621 protocols, including which cycling table the insert count falls under. Where a stock you have cannot reach a stated final concentration, that row is refused with the stock that would work rather than a volume larger than the reaction. Returns the sheet as Markdown and as a CSV of every component.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Every reaction in a stage gets the same recipe, and the overage is a percent of the N-reaction mix.
+- A vendor's published columns hold the same final concentrations, which is what lets a setup scale to any reaction volume.
+- The DNA volumes are yours: these protocols state an amount of DNA (ng or pmol), never a volume.
+
+**Does not:**
+- It schedules the reactions; it does not predict whether the build works.
+- A setup is cached from its document on the date it records; a reformulated product or a reissued protocol is not seen until the cache is refreshed.
+- The amount of DNA behind each volume is not checked against the protocol's ng or pmol: convert it with plan_master_mix's own dilution tools or convert_mass_moles.
+
+**Validated:** against the reference implementation by 2 golden suites.
+
+**Reads bundled data:** reaction-setups.json, reaction-setups.json
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `title` | string |  | `"Reaction setup sheet"` |  | what the sheet is called at the top of the page. |
+| `overage` | number |  | `10` | 0–50 | extra mix for pipetting loss, as a percent of the N-reaction volume, applied to every stage. The 10% is QIAGEN's own advice ("prepare 10% more master mix than the reactions need"); applying it to every stage is this sheet's choice. In %. |
+| `min_pipette` | number |  | `0.5` | 0.1–5 | the smallest volume the sheet will ask anyone to pipette. Ours, not a protocol's: below it a row is flagged with the stock that would bring it above, and no volume is ever changed for you. In µl. Advanced. |
+| `amplify_setup` | `"none"` · `"neb-phusion-m0530"` · `"takara-taq-r001a"` · `"takara-ex-taq-rr001a"` · `"takara-la-taq-rr002a"` · `"takara-ex-premier-rr370a"` · `"primestar-gxl-r050a"` · `"primestar-gxl-r050a-rapid"` · `"primestar-hs-r010a"` · `"primestar-max-r045a"` · `"primestar-longseq-r055a"` · `"cloneamp-hifi-639298"` · `"speedstar-hs-rr070a"` · `"terra-direct-639270"` · `"titanium-taq-639208"` · `"advantage-hd-639241"` · `"qiagen-taq-201203"` · `"qiagen-hotstartaq-203203"` |  | `"neb-phusion-m0530"` |  | the polymerase vendor's own reaction setup for the amplification stage, or none to leave the stage off the sheet. Values: none (No amplification), neb-phusion-m0530 (Phusion High-Fidelity DNA Polymerase (M0530)), primestar-gxl-r050a (PrimeSTAR GXL (R050A), standard protocol), primestar-gxl-r050a-rapid (PrimeSTAR GXL (R050A), rapid protocol), primestar-longseq-r055a (PrimeSTAR LongSeq (R055S/R055A)), cloneamp-hifi-639298 (CloneAmp HiFi PCR Premix (639298)), terra-direct-639270 (Terra PCR Direct Polymerase Mix (639270)), titanium-taq-639208 (Titanium Taq DNA Polymerase (639208)), advantage-hd-639241 (Advantage HD Polymerase Mix (639241)), qiagen-taq-201203 (QIAGEN Taq DNA Polymerase (201203)), qiagen-hotstartaq-203203 (QIAGEN HotStarTaq DNA Polymerase (203203)). |
+| `amplify_reactions` | number |  | `1` | 1–384 | how many amplifications the build needs: one per fragment, plus any control. Only when amplify_setup is not none. |
+| `amplify_volume` | number |  | `20` | 1–200 | volume of one amplification, µl; the vendor's columns scale to it. In µl. Only when amplify_setup is not none. |
+| `template_volume` | number |  | `1` | 0–50 | template DNA per reaction, µl, added to each tube rather than the mix. The vendor states an amount, not a volume (NEB Phusion: < 250 ng), so the volume is yours. In µl. |
+| `include_dmso` | boolean |  | `false` |  | include the setup's optional DMSO (3% final). Offered by Phusion High-Fidelity DNA Polymerase (M0530); the setup's notes say when to use it. Only when amplify_setup is neb-phusion-m0530. |
+| `include_q_solution` | boolean |  | `false` |  | include the setup's optional Q-Solution (1x (from the 5x stock) final). Offered by QIAGEN Taq DNA Polymerase (201203), QIAGEN HotStarTaq DNA Polymerase (203203); the setup's notes say when to use it. Only when amplify_setup is qiagen-taq-201203 or qiagen-hotstartaq-203203. |
+| `primer_final` | number |  |  | ≥ 0 | final concentration of each primer, µM. Most vendors state primers as a range rather than a volume; unset uses the setup's own value (its single stated value, else the low end of its range). In µM. Only when amplify_setup is not none or neb-phusion-m0530 or titanium-taq-639208. |
+| `primer_stock` | number |  | `10` | ≥ 0 | concentration of your primer stock, µM; each primer's volume is its final concentration diluted from this stock. In µM. Only when amplify_setup is not none or neb-phusion-m0530 or titanium-taq-639208. |
+| `mg_final` | number |  |  | ≥ 0 | total Mg²⁺ in the reaction, mM, reached by adding the vendor's 25 mM MgCl2 on top of what the buffer holds. Unset uses the vendor's default. Offered by QIAGEN Taq DNA Polymerase (201203), QIAGEN HotStarTaq DNA Polymerase (203203). In mM. Only when amplify_setup is qiagen-taq-201203 or qiagen-hotstartaq-203203. |
+| `amplicon_bp` | number |  |  | ≥ 1 | product length [bp]: it sets the extension time. Unset takes the open record's length, which is right when the build amplifies the whole record and wrong when it amplifies part of it. Only when amplify_setup is not none. |
+| `gc_percent` | number |  |  | 0–100 | product GC [%]. Unset takes the open record's. In %. Only when amplify_setup is not none. |
+| `anneal_c` | number |  | `60` | 30–80 | annealing temperature [°C] for the pair: the Ta your Tm model gave, not a guess this tool makes. In °C. Only when amplify_setup is not none. |
+| `forward_tm` | number |  | `60` | 30–90 | forward primer footprint Tm [°C]: with the reverse, it decides 2- against 3-step cycling. In °C. Advanced. |
+| `reverse_tm` | number |  | `60` | 30–90 | reverse primer footprint Tm [°C]. In °C. Advanced. |
+| `polymerase` | `"taq"` · `"dbd"` |  | `"taq"` |  | which annealing convention and which preset supplies whatever the datasheet does not. Values: dbd (Phusion / Q5 (DNA-binding domain)). |
+| `enzyme` | `"generic"` · `"takara-taq"` · `"takara-ex-taq"` · `"takara-la-taq"` · `"takara-ex-premier"` · `"primestar-gxl"` · `"primestar-hs"` · `"primestar-max"` · `"primestar-longseq"` · `"cloneamp-hifi"` · `"speedstar-hs"` · `"terra-direct"` · `"titanium-taq"` · `"advantage-hd"` · `"qiagen-taq"` · `"qiagen-hotstartaq"` |  | `"generic"` |  | the catalogued product whose datasheet supplies the extension rate and, where its manual states one, the denaturation step; `generic` uses the preset alone. Values: generic (Generic preset (no datasheet)), takara-taq (Takara Bio · TaKaRa Taq / EmeraldAmp GT), takara-ex-taq (Takara Bio · TaKaRa Ex Taq / EmeraldAmp MAX), takara-la-taq (Takara Bio · TaKaRa LA Taq), takara-ex-premier (Takara Bio · TaKaRa Ex Premier), primestar-gxl (Takara Bio · PrimeSTAR GXL DNA Polymerase), primestar-hs (Takara Bio · PrimeSTAR HS DNA Polymerase), primestar-max (Takara Bio · PrimeSTAR Max DNA Polymerase Ver.2), primestar-longseq (Takara Bio · PrimeSTAR LongSeq DNA Polymerase), cloneamp-hifi (Takara Bio · CloneAmp HiFi PCR Premix), speedstar-hs (Takara Bio · SpeedSTAR HS DNA Polymerase), terra-direct (Takara Bio · Terra PCR Direct Polymerase Mix), titanium-taq (Takara Bio · Titanium Taq DNA Polymerase), advantage-hd (Takara Bio · Advantage HD Polymerase Mix), qiagen-taq (QIAGEN · Taq DNA Polymerase), qiagen-hotstartaq (QIAGEN · HotStarTaq DNA Polymerase). |
+| `cycles` | number |  | `30` | 1–99 | cycles in the main block. |
+| `digest_enzymes` | string |  |  |  | the restriction enzymes of the digest stage, as NEB sells them and separated by commas (`EcoRI-HF, BamHI-HF`). Empty leaves the stage off the sheet. The buffer, the temperature and the heat inactivation come from NEB's own chart for exactly these products. |
+| `digest_setup` | `"neb-restriction-digest"` |  | `"neb-restriction-digest"` |  | the digest reaction to scale. Values: neb-restriction-digest (Restriction enzyme digest (typical reaction)). Only when digest_enzymes is set. Advanced. |
+| `digest_reactions` | number |  | `1` | 1–384 | how many digests to set up. Only when digest_enzymes is set. |
+| `digest_volume` | number |  | `50` | 5–200 | volume of one digest, µl. NEB's typical reaction is 50 µl. In µl. Only when digest_enzymes is set. |
+| `assemble_setup` | `"none"` · `"neb-t4-ligase-m0202"` · `"neb-golden-gate-e1601"` · `"neb-nebuilder-hifi-e2621"` |  | `"none"` |  | the ligation or assembly reaction that closes the build, or none to leave the stage off the sheet. Values: none (No ligation or assembly), neb-t4-ligase-m0202 (T4 DNA Ligase (M0202)), neb-golden-gate-e1601 (NEBridge Golden Gate Assembly Kit, BsaI-HFv2 (E1601)), neb-nebuilder-hifi-e2621 (NEBuilder HiFi DNA Assembly Master Mix (E2621)). |
+| `inserts` | number |  | `1` | 1–52 | how many inserts go into the destination vector. It picks the cycling table: NEB files Golden Gate by insert count and NEBuilder by fragment count, and the sheet counts the vector in for you. Only when assemble_setup is not none. |
+| `vector_volume` | number |  | `1` | 0–50 | the destination vector per reaction, µl. The protocol states pmol (0.05 for Golden Gate, 0.020 for M0202's example), so the volume is yours. In µl. Only when assemble_setup is neb-t4-ligase-m0202 or neb-golden-gate-e1601. |
+| `insert_volume` | number |  | `1` | 0–50 | the insert DNA per reaction, µl (all of the inserts together where there is more than one). In µl. Only when assemble_setup is neb-t4-ligase-m0202 or neb-golden-gate-e1601. |
+| `assemble_reactions` | number |  | `1` | 1–384 | how many assemblies or ligations to set up. Only when assemble_setup is not none. |
+| `assemble_volume` | number |  | `20` | 5–200 | volume of one assembly or ligation, µl. All three protocols publish 20 µl. In µl. Only when assemble_setup is not none. |
+| `program_variant` | `"cohesive"` · `"blunt"` |  |  |  | which incubation to use where the protocol files them by the ends of the DNA rather than by a count (T4's cohesive against blunt). Unset takes the first the document lists. Values: cohesive (T4 DNA Ligase (M0202) · Cohesive (sticky) ends), blunt (T4 DNA Ligase (M0202) · Blunt ends or single-base overhangs). Only when assemble_setup is neb-t4-ligase-m0202. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `stages` | any |  | each stage: its setup, the component rows, the mix totals, the program and the order of addition |
+| `refusals` | any |  | rows that cannot be set up as asked, each with the change that clears it |
+| `checks` | any |  | every check the sheet ran, with the rule or document behind it |
+| `sheet` | string |  | the sheet as Markdown: the page to print and pipette from |
+| `components_csv` | string |  | one row per component per stage, for a worksheet or a liquid handler |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "plan_reaction_setup_sheet",
+  "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }

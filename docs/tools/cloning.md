@@ -2,19 +2,23 @@
 
 _Digests, ligations, Gibson, Golden Gate, Gateway-style recombination, part grammars and assembly planning._
 
-41 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
+49 tools. Generated from the live server by `scripts/catalogue.py`; do not edit by hand. How to call any of them: [protocol](../protocol.md). All sections: [index](README.md).
 
 ## Contents
 
 | Tool | What it answers |
 |---|---|
+| [`assemble_construct_dossier`](#assemble_construct_dossier) | What is the complete, evidenced record of this construct, and what is missing from it? |
 | [`assemble_index_oligos`](#assemble_index_oligos) | What oligos does a synthesizer make for these indexes on these adapter arms or primer? |
 | [`assemble_multiple_inserts`](#assemble_multiple_inserts) | Which construct does this backbone, opened at several sites, make with these inserts placed at once? |
 | [`assemble_operon`](#assemble_operon) | What does an operon of these CDSs look like with a fresh RBS in front of each, designed against its real upstream context? |
 | [`assemble_reads`](#assemble_reads) | What sequence do these reads come from, with no reference to map them to? |
 | [`assemble_sanger_contig`](#assemble_sanger_contig) | What contig do these forward and reverse Sanger reads of one amplicon make, and where does each read disagree with it? |
+| [`assemble_sanger_pool`](#assemble_sanger_pool) | Which of these Sanger reads come from the same molecule, which strand is each on, and what contig does each set make? |
 | [`assembly_plan_simulate`](#assembly_plan_simulate) | What final construct does a multi-level assembly plan give, each level's products becoming the next level's parts? |
 | [`build_assembly_report`](#build_assembly_report) | What does DnaCauldron's assembly report say about this assembly result? |
+| [`build_oligo_order_pack`](#build_oligo_order_pack) | What exactly do I upload to order these oligos, and what in the design cannot be ordered as it stands? |
+| [`check_design`](#check_design) | Should this construct, assembly or primer set go to the bench, and what exactly would I change so it can? |
 | [`check_golden_gate_parts`](#check_golden_gate_parts) | Which of each part's Type-IIS sites are the flanking sites the assembly needs and which are internal sites that will mis-cut it? |
 | [`check_methylation_block`](#check_methylation_block) | Does the host's methylation block these enzymes at each of their sites on this molecule? |
 | [`classify_grammar_part`](#classify_grammar_part) | Which Golden Braid, MoClo or Yeast ToolKit grammar, position and level does this record represent? |
@@ -38,7 +42,11 @@ _Digests, ligations, Gibson, Golden Gate, Gateway-style recombination, part gram
 | [`golden_gate_assemble`](#golden_gate_assemble) | What construct do these parts make in a Type-IIS (Golden Gate, MoClo) reaction? |
 | [`ligate_fragments`](#ligate_fragments) | What products do these fragments make when their ends are ligated (after any per-fragment digest)? |
 | [`ligation_independent_clone`](#ligation_independent_clone) | What does this set of fragments give under LIC, SLIC, In-Fusion, CPEC or USER, and is the homology arm one the method's own authority stands behind? |
+| [`plan_colony_screen`](#plan_colony_screen) | Which PCR or digest, read on which gel, tells a correct clone from every wrong one this cloning can make? |
+| [`plan_diagnostic_digest`](#plan_diagnostic_digest) | Which digest shows whether this clone is the right one, and what will I see if it is not? |
+| [`plan_glycerol_stock`](#plan_glycerol_stock) | What do I grow, what do I mix it with, where does the vial go, and what does the log say it rests on? |
 | [`plan_thermocycler_program`](#plan_thermocycler_program) | What cycling program does this amplicon need on this polymerase, by its manufacturer's protocol? |
+| [`plan_transformation_selection`](#plan_transformation_selection) | Which plates do I pour, how much do I spread on them, and what do I plate beside them? |
 | [`prepare_oligo_pool`](#prepare_oligo_pool) | What file do I upload to order these oligos as a Twist pool? |
 | [`protein_digest`](#protein_digest) | Which peptides, masses and m/z values does a proteolytic digest of this protein give? |
 | [`rank_strategies`](#rank_strategies) | Which assembly chemistries can build a construct from these parts, and what does each cost and risk? |
@@ -49,6 +57,66 @@ _Digests, ligations, Gibson, Golden Gate, Gateway-style recombination, part gram
 | [`run_gel_plate`](#run_gel_plate) | Where does each band run on this agarose gel, lane by lane? |
 | [`score_overhang_fidelity`](#score_overhang_fidelity) | What fraction of assemblies will ligate every junction correctly with this overhang set, by measured T4 ligase data? |
 | [`scrub_restriction_sites`](#scrub_restriction_sites) | Which fewest silent codon changes remove the forbidden restriction sites from a CDS? |
+
+---
+
+### assemble_construct_dossier
+
+**Assemble construct dossier**: _What is the complete, evidenced record of this construct, and what is missing from it?_
+
+The whole record of one construct as a finished document a reviewer, a depositor or a co-author can read: what the molecule is and where its complete sequence is, how it was annotated, every recorded construction step, which parts of the sequence were empirically verified and over which bases, what else the project measured, and the terms of every outside record in it. Every statement names the file or the run it came from, and everything the project could not evidence is listed as a named gap with the one action that closes it, never filled in.
+
+<sub>read-only · runs locally on the engine · long-running</sub>
+
+**Assumes:**
+- The project holds the evidence: the construction record, the file the sequence is in, the verification runs and the readings. Nothing is fetched.
+- A run counts as verification when its own tool declares the sequencing bench task, and the bases it read are the coordinates that run marked on the record.
+
+**Does not:**
+- An unrecorded step, an unimported trace and an unrun verification are gaps, not failures: the document says so rather than assuming a whole-construct check.
+- The measurement log lives in this browser and keeps the most recent runs per project, so a reading older than that cap is not in the dossier.
+- It states what the project evidences; it does not judge whether the construct is correct.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `document` | string |  |  |  | File id or name. The focused document when omitted, exactly as the panel. |
+| `format` | `"markdown"` · `"text"` · `"json"` |  | `"markdown"` |  | How the written document comes back. All three are renderings of one compile, so they cannot state different things. Values: markdown (Markdown · headings, tables and evidence trails), text (Plain text · the same document as the PDF prints it), json (JSON · the compiled sections, statements, evidence and gaps). |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `conclusion` | string |  | one generated sentence: how many evidenced statements, across which sections, and how many named gaps |
+| `document` | string |  | the finished dossier in the requested format, ready to hand over |
+| `gaps` | any |  | everything the project could not evidence: the section, what is missing, why it matters and the one action that closes it. Empty is the healthy case |
+| `sections` | any |  | the compiled sections, each with the question it answers and its statements, every statement carrying the file, run, record or authority behind it |
+| `statements` | number |  | how many statements the dossier makes, every one of them evidenced |
+| `verified_bases` | number |  | bases of the construct read by at least one verification run, overlaps counted once; 0 when no run reported an extent |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "assemble_construct_dossier",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
 
 ---
 
@@ -352,7 +420,7 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 **Assemble sanger contig**: _What contig do these forward and reverse Sanger reads of one amplicon make, and where does each read disagree with it?_
 
-Assemble one contig from two or more Sanger reads of the same amplicon whose direction you know, the way sangeranalyseR does: each read with qualities is quality-trimmed (modified Mott M1 or sliding-window M2), reverse reads are reverse-complemented, the reads are aligned with DECIPHER's AlignSeqs (with AdjustAlignment from five reads), and the consensus is DECIPHER's IUPAC majority call (no Phred weighting). Also reports each read's differences from the consensus, the JC69 distances and UPGMA tree between reads, and the columns where more than one read carries an ambiguity code. Reads come as FASTQ (trimmed on their qualities) or FASTA (used whole); a read's direction is read off its name. With accept_stop_codons false, a read whose trimmed sequence carries a stop codon in the chosen frame and genetic code is left out, as sangeranalyseR does for a coding amplicon. Given ref_amino_acid_seq, the protein the amplicon codes for, each read's frameshifts are corrected against it first (DECIPHER CorrectFrameshifts: a base removed where the read has an extra one, an N added where it lacks one) and the reads are aligned by translation (DECIPHER AlignTranslation) instead of base by base, as sangeranalyseR does with refAminoAcidSeq. It does not orient reads of unknown strand or split several amplicons into several contigs.
+Assemble one contig from two or more Sanger reads of the same amplicon whose direction you know, the way sangeranalyseR does: each read with qualities is quality-trimmed (modified Mott M1 or sliding-window M2), reverse reads are reverse-complemented, the reads are aligned with DECIPHER's AlignSeqs (with AdjustAlignment from five reads), and the consensus is DECIPHER's IUPAC majority call (no Phred weighting). Also reports each read's differences from the consensus, the JC69 distances and UPGMA tree between reads, and the columns where more than one read carries an ambiguity code. Reads come as FASTQ (trimmed on their qualities) or FASTA (used whole); a read's direction is read off its name. With accept_stop_codons false, a read whose trimmed sequence carries a stop codon in the chosen frame and genetic code is left out, as sangeranalyseR does for a coding amplicon. Given ref_amino_acid_seq, the protein the amplicon codes for, each read's frameshifts are corrected against it first (DECIPHER CorrectFrameshifts: a base removed where the read has an extra one, an N added where it lacks one) and the reads are aligned by translation (DECIPHER AlignTranslation) instead of base by base, as sangeranalyseR does with refAminoAcidSeq. For reads whose strand is unknown, or from more than one amplicon, use assemble_sanger_pool.
 
 <sub>read-only · runs locally on the engine · long-running</sub>
 
@@ -409,6 +477,71 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 ```json
 {
   "name": "assemble_sanger_contig",
+  "arguments": {
+    "reads": "<string>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### assemble_sanger_pool
+
+**Assemble sanger pool**: _Which of these Sanger reads come from the same molecule, which strand is each on, and what contig does each set make?_
+
+Assemble Sanger reads when you do not know which strand each is on, or which of them belong together: a plate named by well position, several amplicons in one folder, or a primer walk along a long insert. Reads are quality-trimmed, every pair is put to the rule tracy's de novo assembly uses (align the two on both strands, then accept them if they overlap well enough), reads joined by accepted pairs make one contig, and each contig is aligned and called as `tracy assemble` does. Names are never read for direction. Returns every contig, the strand of each read in it, the reads that belong with none and the closest read to each, and every pair compared. Reads come as FASTQ (trimmed on their qualities) or FASTA (used whole); export_trace writes a trace as FASTQ.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Reads that overlap at the match fraction or above are of one molecule.
+- Qualities, when given, are Phred+33 and belong to the bases they sit under.
+
+**Does not:**
+- Two alleles, or the same gene from close relatives, match above the default fraction and land in one contig; raise match_fraction to part them.
+- One read that spans two molecules joins them.
+- Strands are relative: a contig runs the way its first read does.
+- The consensus is a majority of letters; it does not weigh qualities.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `reads` | string | **yes** |  |  | the reads, as FASTQ (each read is quality-trimmed first) or FASTA (each read is used whole), on whichever strand they were sequenced. |
+| `match_fraction` | number |  | `0.9` | 0.5–0.99 | the share of the bases two reads overlap by that must agree for them to be joined, gaps not counted (tracy's --fracmatch, whose own default is 0.5). Higher parts close relatives; lower tolerates noisier reads. |
+| `trimming_method` | `"M1"` · `"M2"` |  | `"M1"` |  | M1 is the modified Mott trim (a running sum of cutoff minus each base's error probability); M2 is a sliding window whose mean quality must exceed a cutoff from each end. |
+| `m1_cutoff` | number |  | `0.0001` | 0–1 | M1: the error probability a base may carry and still count for the read (0.0001 is Phred 40). |
+| `m2_cutoff_quality` | number |  | `20` | 0–60 | M2: the mean Phred quality a window must exceed, a whole number from 0 to 60. |
+| `m2_window` | number |  | `10` | 0–40 | M2: the window's length in bases, a whole number from 0 to 40. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `contigs` | any |  | per contig: its sequence, length, reads with the strand of each, aligned rows, gapped consensus and each read's differences from it |
+| `fasta` | string |  | the contigs as FASTA, named contig_1, contig_2 and so on in the same order |
+| `unplaced` | any |  | reads in no contig, each with the reason |
+| `links` | any |  | every pair compared: same strand or not, bases of overlap, match fraction, and whether it was joined |
+| `contigCount` | number |  | how many contigs the reads make |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "assemble_sanger_pool",
   "arguments": {
     "reads": "<string>",
     "_subject": {
@@ -529,6 +662,174 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 ```json
 {
   "name": "build_assembly_report",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### build_oligo_order_pack
+
+**Build oligo order pack**: _What exactly do I upload to order these oligos, and what in the design cannot be ordered as it stands?_
+
+Turn a finished design into an ORDER-READY pack: the vendor's own order table with the synthesis scale and the purification resolved PER OLIGO from what the vendor publishes, a manifest saying what is being ordered and why each oligo is in it, and the list of everything that cannot be ordered as designed with the specific change that clears it. The scale is the smallest the vendor offers that covers the oligo's length AND the purification it needs - IDT publishes no 25 nmol scale above 60 bases, and a fluorophore cannot be PAGE-purified, which is why a flat list with one default scale is a well-formed file and not an order. Every number and verdict names the rule and the page it was read from; where no vendor publishes a bound (GC and homopolymer runs on a single-stranded oligo: none does), the row says the bound is YOURS. It WRITES FILES and sends nothing: no account, no key, no network call, and no price.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Scales, purifications, length ranges and plate minimums are the vendor's own published specifications, each carrying the page and the date it was read.
+- A hairpin is judged by whether its Tm reaches the temperature the oligo is used at, which is IDT's own rule; a self-dimer is judged against IDT's -9 kcal/mol rung. The two are different quantities and are not interchangeable.
+- GC and homopolymer bounds are the caller's: no page read publishes either for a single-stranded oligo.
+
+**Does not:**
+- No price, no turnaround and no account: the pack is a file to carry to the supplier.
+- Rules on nothing about the sequence's content - screening is the provider's.
+- IDT products only. Twist sells oligos as POOLS, which `prepare_oligo_pool` writes; GenScript's pages answer 403 to this container, so no profile for it is shipped.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `oligos` | string[] | **yes** |  |  | the oligos to order, 5'->3'. Wire them from a design run, or list them. |
+| `names` | string[] | **yes** |  |  | a name per oligo, in the same order. The vendor addresses an oligo by its name, so an unnamed one is left out rather than numbered. |
+| `purposes` | string[] |  |  |  | what each oligo is FOR, in the design's own words, in the same order. It goes in the MANIFEST and never in the upload, which has no column for it. Nothing is generated for an oligo you leave blank: a sentence invented about a design is fabricated prose. |
+| `modifications` | (`"none"` · `"fluorophore"` · `"amino"` · `"digoxigenin"` · `"iLinker"` · `"thiol"` · `"other"`)[] |  |  |  | a modification CLASS per oligo, in the same order, or blank for unmodified. The class is what the purification rules are stated in terms of - it is not a catalogue of dyes. |
+| `product` | `"idt-dna"` · `"idt-ultramer"` |  | `"idt-dna"` |  | the vendor product. Custom DNA Oligos stops at 100 bases; longer goes to Ultramer, and the pack says so per oligo rather than refusing it flatly. Values: idt-dna (IDT Custom DNA Oligos), idt-ultramer (IDT Ultramer DNA Oligos). |
+| `format` | `"tube"` · `"plate96"` · `"plate384"` |  | `"tube"` |  | how it is delivered, which decides both which scales are offered and the minimum EACH PLATE has to meet: IDT takes at least 24 oligos on a 96-well plate and 96 on a 384-well plate, and tubes carry no minimum. A plate holds one scale and one purification, so a set that needs two is laid out as two plates. Values: tube (Tubes), plate96 (96-well plate), plate384 (384-well plate). |
+| `fill` | `"rows"` · `"columns"` · `"explicit"` |  | `"rows"` |  | plate loading direction, which decides the FILE'S COLUMNS as well as the well order. Values: rows (Rows (A1, A2, A3 …)), columns (Columns (A1, B1, C1 …)), explicit (Explicitly entered). Only when format is not tube. |
+| `plate_name` | string |  | `"Plate 1"` |  | the plate's name, which becomes the worksheet's name. Several plates get ' (2)', ' (3)' appended. Only when format is not tube. |
+| `scale` | string |  |  |  | pin the scale for every oligo instead of letting the vendor's own rules choose the smallest that fits. An oligo the pinned scale does not cover is left OUT with the scale that would cover it named - which is the point of pinning it. Advanced. |
+| `purification` | string |  |  |  | pin the purification for every oligo. Unset, an unmodified oligo is desalted and a modified one goes to the option the vendor names for that modification class. Advanced. |
+| `annealing_c` | number |  | `60` | 20–95 | the temperature the oligos are used at, which is what a HAIRPIN is compared against: IDT publishes no hairpin free-energy cutoff at all, only 'lower than your reaction conditions'. Moving this moves which hairpins are flagged. In °C. |
+| `gc_min` | number |  | `0.2` | 0–1 | GC fraction below which an oligo is noted. YOURS, not the vendor's: no page read publishes a GC window for a single-stranded oligo, and the row generated from this says so. Advanced. |
+| `gc_max` | number |  | `0.8` | 0–1 | GC fraction above which an oligo is noted. Yours, as `gc_min` is. Advanced. |
+| `homopolymer_max` | number |  | `8` | 3–30 | longest single-base run an oligo may carry before it is noted. Yours: no vendor read here publishes a homopolymer limit for a single-stranded oligo. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `files` | any |  | every file to upload, each with its name and text: one for tubes, one per PLATE for a plate order |
+| `table` | string |  | the FIRST upload file as text, in the vendor's own columns and nothing else: Name,Sequence,Scale,Purification for tubes, or the plate shape the fill direction makes legal. A purpose or a flag written into this is a file the vendor rejects. Several plates means several files: read `files` for all of them |
+| `manifest` | string |  | the human-readable pack: what is ordered, the rule that chose each scale and purification, what cannot be ordered and the change that clears it. Markdown, generated from the run |
+| `blocked` | any |  | everything that cannot be ordered as designed, each with what it measures, the rule, who states it, the page it was read on and the specific remedy. Branch a workflow on this rather than parsing the manifest |
+| `advisories` | any |  | ordered anyway, with something to know: a structure the vendor warns about, a purification its own table calls incompatible, or a bound YOU set |
+| `lines` | any |  | every orderable oligo with its resolved scale, purification, well, GC, hairpin Tm, self-dimer free energy and the sentences that say why those two columns hold what they hold |
+| `totals` | any |  | oligos per scale and purification - what the order actually costs you in distinct line items |
+| `placeable` | boolean |  | whether the table can be uploaded as it stands. False for an empty table or a plate under the vendor's minimum, which is a file that uploads and an order that does not stand |
+| `reading` | string |  | what the pack is, generated from the resolved order rather than from the request |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "build_oligo_order_pack",
+  "arguments": {
+    "oligos": [],
+    "names": [],
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### check_design
+
+**Check design**: _Should this construct, assembly or primer set go to the bench, and what exactly would I change so it can?_
+
+Run every pre-bench check a planned build can be checked by, and answer GO, GO WITH EDITS or NO-GO with the specific edit that clears each failure. Give it a construct, the parts of a Type-IIS assembly, the junction overhangs, the oligos, and the enzymes whose sites must stay absent or that the verification digest will use; it runs the forbidden-site scan, the Type-IIS part pre-flight, the measured junction-fidelity screen, primer3's structure limits, primer3's pair-Tm limit, the binding search, REBASE's methylation records and, when you name a vendor product, whether that vendor publishes it can make what you would order, and where a validated fixer exists it runs that too and re-runs the check on the result. What comes back is a verdict, one finding per failure with its positions, the corrected construct, parts, oligos and overhangs, and the report as Markdown and TSV. It replaces nothing: each underlying question still has its own tool, and this is the one that answers whether to order the DNA.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- A check applies when the design carries what it reads; a check with nothing to read is reported as not run, never as a pass.
+- A silent fix is silent at the protein level only, inside the reading frame you name.
+- A primer's annealing footprint is the longest 3'-anchored exact match on the construct; anything 5' of it is a tail and is kept verbatim.
+
+**Does not:**
+- It invents no threshold and no score: every number is the component's own, and the verdict is a rule over the findings.
+- It measures no success rate and predicts no outcome. GO means nothing it could check blocks the build, not that the build will work.
+- The binding search is 3'-anchored, so a primer sitting in a repeat cannot be fixed by re-cutting it; that finding names a re-design instead.
+- The report is returned as text, not as a stored artifact: no door in this engine speaks an artifact reference yet.
+- A synthesis vendor publishes what it SUPPORTS, not what it refuses, so a piece outside a published GC, homopolymer or repeat limit is reported as outside that envelope rather than as a rejection; only a length outside the product's range blocks, because the product cannot be ordered at that length.
+
+**Validated:** against the reference implementation by 2 golden suites.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `include_subject` | boolean |  | `true` |  | treat the open record as the planned construct. |
+| `construct` | string |  |  |  | the planned construct, when it is not the open record: a library document name, or a wired upstream `record`. |
+| `cds_start` | number |  |  | ≥ 1 | 1-based first base of the reading frame a silent fix may edit within. Without a frame the forbidden-site finding is still raised, but its fix is held back. |
+| `cds_end` | number |  |  | ≥ 1 | 1-based last base of that reading frame. |
+| `cds_strand` | `"forward"` · `"reverse"` |  | `"forward"` |  | which strand that frame is read on. |
+| `forbidden_enzymes` | string[] |  |  |  | enzymes whose recognition sites must be ABSENT from the construct: the cloning sites you are keeping free. Each site found is a blocking finding. |
+| `digest_enzymes` | string[] |  |  |  | enzymes the verification or cloning digest will use. Each is checked against REBASE's methylation records on this molecule. Left unset it fills from your active enzyme collection. |
+| `parts` | (string or object)[] |  |  |  | the parts of a planned Type-IIS assembly: library document names, or wired upstream `record` outputs. |
+| `type_iis_enzyme` | string |  | `"BsaI"` |  | the Type-IIS enzyme those parts are built for. |
+| `overhangs` | string[] |  |  |  | the junction overhangs the assembly is designed around: wire `golden_gate_assemble`'s `overhangs` straight in. |
+| `ligation_dataset` | string |  |  |  | the measured T4 ligase dataset to grade the junctions against; unset picks the one for this overhang length. Advanced. |
+| `min_set_fidelity` | number |  | `0.9` | 0–1 | lowest whole-set ligation fidelity that passes, as a fraction. |
+| `primers` | string[] |  |  |  | the oligos, one per line as `name:SEQUENCE` or `name:forward:SEQUENCE`. A `forward`/`reverse` role is what makes a pair, and only a pair has a Tm spread. |
+| `footprint_window_nt` | number |  | `8` | 1–20 | furthest the 5' end of a primer's footprint may be re-cut, in nt. Advanced. |
+| `min_footprint_nt` | number |  | `16` | 10–30 | shortest annealing footprint a re-cut may propose, in nt. Advanced. |
+| `max_footprint_nt` | number |  | `36` | 18–60 | longest annealing footprint a re-cut may propose, in nt. Advanced. |
+| `tm_tolerance_c` | number |  | `5` | 0.5–15 | how far a re-cut footprint's Tm may sit from the oligo you wrote, in °C. Advanced. |
+| `vendor_profile` | `"idt-gblocks"` · `"idt-eblocks"` · `"twist-clonal"` · `"twist-fragments"` |  |  |  | the synthesis vendor PRODUCT the ordered pieces are measured against: the parts of a Type-IIS build, or the construct when there are none, each as the corrected design would be ordered. Unset leaves that check not run: a manufacturability limit is one vendor's own published number, and two vendors can honestly disagree about one sequence. Values: idt-gblocks (IDT gBlocks Gene Fragments), idt-eblocks (IDT eBlocks Gene Fragments), twist-clonal (Twist Bioscience Clonal Genes), twist-fragments (Twist Bioscience Gene Fragments). |
+| `apply` | boolean |  | `true` |  | apply the fixes that can be applied, returning the corrected design. Off reports the same findings and changes nothing. |
+| `table` | string |  |  |  | the codon-usage table a silent fix chooses its replacement codon from, BY NAME as the Codon Usage panel lists it. Unset uses the active table; the bundled CUTG160 tables resolve as `<species> · CUTG160`. |
+| `table_tsv` | string |  |  |  | ONLY for a table you are pasting yourself, measured elsewhere: prefer `table`. Do NOT write one out from memory, because codon frequencies are measured data. TSV: codon<TAB>count. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `verdict` | string |  | go · go-with-edits · no-go |
+| `summary` | string |  | the verdict as a sentence, counted from this run |
+| `blocking` | number |  | findings that block the build |
+| `warnings` | number |  | findings worth knowing that do not block it |
+| `fixesApplied` | number |  | edits this run applied to the corrected design |
+| `findings` | any |  | one entry per failure: the check, its severity, its subject, the 1-based positions and every fix with whether it was applied |
+| `checks` | any |  | one row per check considered, including the ones that had nothing to run on and why |
+| `sources` | any |  | every authority a check that ran stood on: release, retrieval date and the terms it asks for |
+| `sequence` | string |  | the corrected construct, when an edit changed it |
+| `primers` | any |  | the oligos to order in place of the ones that failed |
+| `parts` | any |  | the domesticated parts |
+| `overhangs` | any |  | the junction set after any replacement |
+| `report_markdown` | string |  | the whole report as a Markdown file: verdict, every flagged position, the edit for each, what was checked and what was not |
+| `report_tsv` | string |  | one row per fix, for a spreadsheet or a LIMS |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "check_design",
   "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
@@ -2101,6 +2402,271 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
 
 ---
 
+### plan_colony_screen
+
+**Plan colony screen**: _Which PCR or digest, read on which gel, tells a correct clone from every wrong one this cloning can make?_
+
+Design the screen that tells a correct colony from a wrong one before anyone sequences. From the finished construct’s map and the cloning method, works out what else can be growing on the plate (empty vector, reversed insert, two inserts, uncut parent, insert donor), then designs a colony PCR with one primer in the backbone and one in the insert, or a diagnostic digest where that tells more apart. Returns the primers or enzymes, the band sizes for the correct clone and for each wrong one, the reaction, the cycling or incubation, the controls and the gel lane by lane, as Markdown and CSV with a source on every row. Refuses, with the change that clears it, when no primer pair or enzyme separates the outcomes or the bands are too close to read.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- The construct is the finished, circular map. The empty vector is that map with the insert lifted out, closed on itself.
+- Whether an insert can go in backwards or twice is read from its two ends: ends that do not join each other hold it one way and once.
+- Plasmid from an ordinary cloning strain carries Dam and Dcm methylation, so enzymes blocked at a site on these molecules are not offered.
+
+**Does not:**
+- Band sizes show what is joined to what. A point mutation or a small deletion looks correct, so a kept colony still needs sequencing.
+- Primers are checked against the plasmids in the screen, not against the host genome. The untransformed control covers that.
+- The PCR mix and program are NEB’s for OneTaq Quick-Load 2X. Another polymerase needs its own temperatures.
+- Three or more inserts, and rearranged plasmids, are not modelled.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `construct` | string |  |  |  | the finished construct’s circular map: a project document, a wired record or its bases. Left out, the open map. |
+| `method` | `"restriction"` · `"ta_topo"` · `"blunt"` · `"golden_gate"` · `"homology"` |  | `"restriction"` |  | how the insert went in, which decides what can have gone wrong. Values: restriction (Restriction and ligation), ta_topo (TA or TOPO cloning), blunt (Blunt-end ligation), homology (Gibson, In-Fusion or other homology assembly). |
+| `cloning_enzymes` | string[] |  |  |  | the one or two enzymes the insert went in with. Their sites on the map place the insert and decide whether it can turn round. Only when method is restriction. |
+| `insert_start` | number |  |  | ≥ 1 | first base of the insert, 1-based. Needed when no cloning enzyme places it. |
+| `insert_end` | number |  |  | ≥ 1 | last base of the insert, 1-based. Below the start when the insert crosses the origin. |
+| `parent` | string |  |  |  | the plasmid the backbone came from, as it was before cutting. With it, uncut carry-over is screened for and the vector control has its real bands. |
+| `donor` | string |  |  |  | the plasmid the insert was cut or amplified from, when it could have been carried over. |
+| `assay` | `"auto"` · `"pcr"` · `"digest"` |  | `"auto"` |  | which test to plan. `auto` takes the colony PCR when it catches every wrong clone, and a digest where that catches more. Values: auto (Whichever tells more apart), pcr (Colony PCR), digest (Diagnostic digest). |
+| `colonies` | number |  | `8` | 1–96 | how many colonies the reaction mix and the gel are laid out for. Addgene suggests 3 to 10; 8 is our pick. |
+| `ladder` | `"generuler_1kb_plus"` · `"hi_lo"` · `"generuler_1kb"` · `"generuler_100bp"` · `"generuler_100bp_plus"` · `"thermo_1kb_plus"` · `"neb_1kb"` · `"neb_100bp"` · `"lambda_hindiii"` · `"penn_state"` |  |  |  | the size marker on your shelf. Left out, the one with marks closest round the bands. Values: generuler_1kb_plus (GeneRuler 1 kb Plus (75–20,000)), hi_lo (Hi-Lo DNA Marker (50–10,000)), generuler_1kb (GeneRuler 1 kb (250–10,000)), generuler_100bp (GeneRuler 100 bp (100–3,000)), generuler_100bp_plus (GeneRuler 100 bp Plus (100–3,000)), thermo_1kb_plus (Thermo 1 Kb Plus (100–15,000)), neb_1kb (NEB 1 kb (500–10,000)), neb_100bp (NEB 100 bp (100–1,517)), lambda_hindiii (Lambda DNA / HindIII (125–23,130)), penn_state (PennState (500–10,000)). |
+| `enzymes_on_hand` | string[] |  |  |  | the enzymes in your freezer. Left out, every enzyme NEB sells is tried. |
+| `methylated_host` | boolean |  | `true` |  | the cloning strain methylates its DNA, as DH5α and TOP10 do. Off for a dam- dcm- strain. Advanced. |
+| `outcomes` | (`"empty"` · `"reverse"` · `"multiple"` · `"parent"` · `"donor"`)[] |  |  |  | left out, every one the method can make. Advanced. |
+| `agarose_percent` | number |  |  | 0.8–3 | the gel to read on. Left out, the everyday percentage that resolves the bands best. In %. Advanced. |
+| `min_band_gap_percent` | number |  | `10` | 1–50 | how far apart two bands must be, as a share of the larger one, where QIAGEN’s table of resolvable differences says nothing. Our own number. In %. Advanced. |
+| `min_band_bp` | number |  | `200` | 20–2000 | digest bands below this are listed and never used for a call, because a short fragment stains faintly. Our own number. In bp. Advanced. |
+| `min_product_bp` | number |  | `200` | 80–5000 | shortest PCR product to design. Our own number. In bp. Advanced. |
+| `max_product_bp` | number |  | `1000` | 100–5000 | longest PCR product to design. Our own number: under 1 kb keeps the extension under a minute. In bp. Advanced. |
+| `tm_min` | number |  | `57` | 40–80 | lowest primer melting temperature. primer3web’s default. In °C. Advanced. |
+| `tm_max` | number |  | `62` | 40–80 | highest primer melting temperature. primer3web’s default. In °C. Advanced. |
+| `gc_min` | number |  | `40` | 0–100 | lowest primer GC content. NEB’s figure for OneTaq. In %. Advanced. |
+| `gc_max` | number |  | `60` | 0–100 | highest primer GC content. NEB’s figure for OneTaq. In %. Advanced. |
+| `name` | string |  |  |  | the name on the files and primers. Left out, the map’s own. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `headline` | string |  | what to run and what a correct clone shows, or what stops the screen |
+| `verdict` | string |  | `ready`, or `refused` when a wrong clone would pass. Gate on this |
+| `bands` | any |  | for each assay, every clone type with its band sizes in bp, whether it can be told from a correct one, and by which band |
+| `primers` | any |  | the screening primers: name, sequence, 0-based inclusive map position, strand, Tm and GC. Empty for a digest |
+| `enzymes` | any |  | the enzymes of the diagnostic digest. Empty for a PCR |
+| `conditions` | any |  | the reaction and the cycling or incubation, one row each with its source |
+| `lanes` | any |  | the gel, lane by lane: ladder, colonies and controls, and the bands each should show |
+| `flags` | any |  | what blocks the screen or what to know before running it, each with its measurement, the change that clears it and the source |
+| `gel` | string |  | the predicted gel: the correct clone beside every wrong one. The first assay’s when there are two |
+| `plan_markdown` | string |  | the whole plan as a bench page, a source on every row |
+| `bands_table` | string |  | band sizes per clone type as CSV |
+| `run_table` | string |  | reaction, program, lanes and settings as CSV |
+| `primer_table` | string |  | the primers as CSV. Empty for a digest |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "plan_colony_screen",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### plan_diagnostic_digest
+
+**Plan diagnostic digest**: _Which digest shows whether this clone is the right one, and what will I see if it is not?_
+
+Plan the restriction digest that tells a construct apart from what it might be instead: the empty vector, the insert in the wrong orientation, or any other record. Picks one enzyme or a pair whose bands really separate every case on a stated gel percentage, predicts every fragment for every candidate, and prints the digest reaction (units, buffer, temperature, time, volumes and a master mix), the ladder, the amount to load and what each lane should show. Buffers, activities, star activity, reaction volumes, gel windows and ladder sizes are the suppliers' own figures, each with its document, the date it was read and its terms; numbers this tool chose are listed apart. Refuses, naming the fix, when no digest can tell the cases apart, when the bands are too close to read, when a molecule would be left uncut, when two enzymes share no buffer or temperature, when the only shared buffer risks star activity, when the host's methylation blocks a site, and when the DNA is too dilute for the tube. Can also check a digest you already have in mind. Exports Markdown and CSV.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- Each candidate is the sequence given, fully digested: a partial digest adds bands this plan does not draw.
+- A reversed or missing insert worked out from the construct keeps the rest of the plasmid base for base; a real empty vector may still carry its cloning site, so name its record when there is one.
+- Band mass is the fragment's share of the plasmid, and band resolution is judged on length alone.
+
+**Does not:**
+- A digest checks size and orientation, never sequence: a point mutation outside a site is invisible to it.
+- Only NEB products are planned, because the buffer and star-activity figures are NEB's. Products whose cut position the digest engine does not carry are left out and refused by name.
+- No supplier publishes the smallest percent difference an ordinary agarose gel resolves, so the 10% used here is this tool's own, on top of the published base-pair floors.
+- Supplier figures are a stored copy read on the dates shown, not a live read.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Reads bundled data:** digest-guides.json, reaction-setups.json
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `construct` | string |  |  |  | the plasmid you hope you have: a record name, or its bases. Unset takes the open record. |
+| `insert` | string |  |  |  | the insert, as a feature name on the construct or a 1-based range such as 679..1398. The plan works out the reversed insert and the empty plasmid from it. |
+| `reversed_insert` | boolean |  | `true` |  | tell the construct apart from the same insert the wrong way round. Only when insert is set. |
+| `without_insert` | boolean |  | `true` |  | tell the construct apart from the plasmid with the insert removed. Not used when an empty vector is named, because the real one is better. Only when insert is set. |
+| `empty_vector` | string |  |  |  | the vector without an insert: a record name, or its bases. |
+| `other_records` | (string or object)[] |  |  |  | any other records the clone could be mistaken for, by name. Advanced. |
+| `pasted_circular` | boolean |  | `true` |  | treat bases given directly as a circular plasmid; a record keeps its own form. Advanced. |
+| `enzymes` | string[] |  |  |  | choose only from these. Unset searches every NEB enzyme the plan can cut with. |
+| `digest` | string[] |  |  |  | check exactly these enzymes together instead of choosing. |
+| `max_enzymes` | number |  | `2` | 1–2 | 1 for single digests only, 2 to allow a pair. |
+| `host` | `"k12"` · `"dam-dcm-"` |  | `"k12"` |  | the strain the plasmid was grown in, which decides whether Dam and Dcm methylation blocks a site. Values: k12 (Ordinary E. coli (dam+ dcm+)), dam-dcm- (dam- dcm- strain). |
+| `agarose_percent` | `"auto"` · `"0.7"` · `"1"` · `"1.2"` · `"1.5"` · `"2"` |  | `"auto"` |  | the gel percentage; auto takes the one that shows the difference best. Values: auto (Choose for me), 0.7 (0.7% · 800–12,000 bp), 1 (1% · 500–10,000 bp), 1.2 (1.2% · 400–7,000 bp), 1.5 (1.5% · 200–3,000 bp), 2 (2% · 100–2,000 bp). |
+| `ladder` | `"generuler_1kb_plus"` · `"generuler_1kb"` |  | `"generuler_1kb_plus"` |  | the size ladder to run beside the digests; a band outside it is not relied on. Values: generuler_1kb_plus (GeneRuler 1 kb Plus DNA Ladder), generuler_1kb (GeneRuler 1 kb DNA Ladder). |
+| `min_gap_percent` | number |  | `10` | 2–50 | two bands closer than this percent of the larger one count as one band [%]. This tool's own figure: no supplier publishes one. In %. Advanced. |
+| `min_band_ng` | number |  | `5` | 1–50 | a band with less DNA than this is not relied on [ng]. This tool's own figure. In ng. Advanced. |
+| `clones` | number |  | `4` | 1–96 | how many clones to digest. |
+| `references` | number |  | `1` | 0–8 | tubes of a plasmid you already know, digested beside the clones. |
+| `dna_ng_ul` | number |  | `100` | 1–5000 | the miniprep's concentration [ng/µl]. In ng/µl. |
+| `reaction_ul` | `"10"` · `"25"` · `"50"` |  | `"25"` |  | one of the digest volumes NEB publishes amounts for [µl]. Values: 10 (10 µl), 25 (25 µl), 50 (50 µl). |
+| `enzyme_u_ul` | number |  |  | 0.5–200 | units per µl on the enzyme tube [U/µl]; unset takes 10, from NEB's "10 units, generally 1 µl". In U/µl. Advanced. |
+| `overage_percent` | number |  | `10` | 0–50 | extra master mix for pipetting loss [%]. In %. Advanced. |
+| `title` | string |  |  |  | the heading on the printed plan; unset names it after the construct. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `ready` | boolean |  | true when the plan can be run as printed |
+| `enzymes` | any |  | the enzymes to cut with, as NEB product names |
+| `patterns` | any |  | per candidate, every fragment, the bands that can be seen, the ng in each and what each tells apart |
+| `setup` | any |  | the digest reaction: volumes per tube, the master mix, the uncut control, incubation and how to stop it |
+| `alternates` | any |  | other digests that also work, best first |
+| `refusals` | any |  | what cannot be done as asked, each with the change that clears it |
+| `plan` | string |  | the plan as Markdown, with every source and its terms |
+| `plan_csv` | string |  | one row per number on the plan |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "plan_diagnostic_digest",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### plan_glycerol_stock
+
+**Plan glycerol stock**: _What do I grow, what do I mix it with, where does the vial go, and what does the log say it rests on?_
+
+Turn a verified construct and its host strain into the glycerol stock and strain archive record you take to the freezer: the culture to grow and under which antibiotic at which published working concentration, the growth stage to harvest, the glycerol recipe with the culture and glycerol volumes that make its stated final percentage, how the vials are frozen and the temperature they live at with the shelf life published for it, printable tube and box labels carrying one stable strain ID, the position each vial takes in the freezer box, and the strain-log row recording construct, markers, host, genotype, date, who made it and the verification evidence the archive rests on. Every percentage, concentration, temperature, rate and shelf life is read from a published document (Addgene, Invitrogen, ATCC, Thermo Fisher, NEB, and two peer-reviewed studies) and each row names it; where those documents disagree about the glycerol percentage the plan prints the one its own recipe publishes and says that they disagree, and a figure the tool chose itself says so and claims no authority. Cases that cannot work are refused with the specific fix: a construct with no verification evidence behind it, an antibiotic the construct carries no marker for, a strain nobody published conditions for, a duplicate strain ID, an unstable clone NEB says to archive as DNA rather than as cells, more vials than the culture can fill, and a box with no room. Returns the plan as Markdown, the strain-log row as CSV and the label sheet as CSV.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- The construct's markers are the ones named: this plan reads marker names, not a sequence, so a marker nobody listed is a marker nobody selects for.
+- The vial inherits whatever the colony carried: the plan can say what was verified, never that the cells in the tube are that clone.
+- A published glycerol percentage applies to the strains its document was written for; the measured optimum is strain-dependent and the plan prints the measurement rather than generalising it.
+
+**Does not:**
+- Nothing here measures the stock: the viability and retention figures quoted are other people's measurements on other people's strains.
+- It plans the archive; it does not test the vial. ATCC's own practice is to thaw one vial and check viability and sterility, and nothing here replaces that.
+- Every figure is an offline cache read on the date the row states: a reissued protocol is not seen until the cache is refreshed.
+- Only E. coli plasmid stocks are covered. Nothing here plans yeast, mammalian or spore stocks, lyophilisation, or a strain whose supplier publishes no conditions.
+- The ID shape, the vial count, the box format and the leftover culture volume are this tool's own choices and are labelled as such on the page.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Reads bundled data:** stock-protocols.json, selection-protocols.json
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `title` | string |  |  |  | what the record is called at the top of the page; unset names it after the construct and the host. |
+| `construct` | string |  |  |  | the construct's name, which goes on every label and into the strain ID. |
+| `markers` | string |  |  |  | the resistance markers the construct carries, as a plasmid map spells them, separated by commas (`AmpR, KanR`). The stock culture is grown under a drug one of these covers; an antibiotic none of them covers is refused. |
+| `unstable` | boolean |  | `false` |  | the insert carries repeats, long terminal repeats or anything else that recombines in a growing culture. NEB's guidance is to archive such a clone as purified DNA rather than as cells, so the plan refuses the cell stock and says what to do instead. |
+| `evidence` | string |  |  |  | how this construct was settled: a verification certificate, a set of reads, a diagnostic digest. With nothing here the plan refuses, because a log row whose evidence column is empty makes a vial nobody can trust later. |
+| `evidence_date` | string |  |  |  | the date the verification was produced [YYYY-MM-DD]. |
+| `evidence_detail` | string |  |  |  | what the verification showed, in the words of the run that produced it. |
+| `evidence_reference` | string |  |  |  | the run, file or accession the evidence can be found by. |
+| `strain` | `"neb-5-alpha"` · `"neb-10-beta"` · `"neb-stable"` · `"neb-turbo"` · `"top10"` · `"mach1-t1r"` · `"omnimax-2-t1r"` · `"stbl3"` · `"bl21-de3"` · `"dam-dcm"` |  | `"neb-5-alpha"` |  | the host strain the stock is made from: its published genotype goes on the log row. A strain no cached document covers is refused rather than archived on assumptions. Values: neb-5-alpha (NEB · NEB 5-alpha), neb-10-beta (NEB · NEB 10-beta), neb-stable (NEB · NEB Stable), neb-turbo (NEB · NEB Turbo), top10 (Invitrogen · One Shot TOP10), mach1-t1r (Invitrogen · Mach1-T1R), omnimax-2-t1r (Invitrogen · OmniMAX 2-T1R), stbl3 (Invitrogen · Stbl3), bl21-de3 (NEB · BL21(DE3)), dam-dcm (NEB · dam⁻/dcm⁻). |
+| `antibiotic` | `"auto"` · `"ampicillin"` · `"carbenicillin"` · `"kanamycin"` · `"chloramphenicol"` · `"tetracycline"` · `"spectinomycin"` · `"streptomycin"` · `"zeocin"` · `"erythromycin"` |  | `"auto"` |  | the antibiotic the stock culture is grown under; unset takes the first drug the construct's own markers cover. Values: auto (From the markers). |
+| `culture_ml` | number |  | `2` | 0.5–1000 | the overnight culture [ml]; too little for the vials asked for is refused with the volume that would do. In ml. |
+| `headroom_ml` | number |  | `0.5` | 0–50 | culture left over after the vials are filled [ml], so the last one is pipetted off liquid rather than scraped off the bottom. A culture too small for the vials asked for is refused by this margin. In ml. Advanced. |
+| `growth_temperature` | number |  | `37` | 20–45 | the temperature the culture is grown at [°C]; 30 or below picks up NEB's stability guidance for hard-to-keep clones. In °C. |
+| `recipe` | `"addgene-25"` · `"invitrogen-16"` · `"atcc-10"` · `"koenig-cell-bank"` |  | `"addgene-25"` |  | which published protocol to follow; each states its own final glycerol percentage, freezing step and storage temperature. Values: addgene-25 (Addgene, 25 % glycerol), invitrogen-16 (Invitrogen, 87 % glycerol into culture (15.7 % final)), atcc-10 (ATCC, 20 % glycerol 1:1 (10 % final)), koenig-cell-bank (Koenig 2003, master cell bank (10-15 % glycerol)). |
+| `aliquots` | number |  | `3` | 1–24 | how many vials to make; three is this tool's own choice, so that one can be opened and the others kept closed. |
+| `aliquot_ml` | number |  | `1` | 0.1–2 | the volume in each vial [ml], culture and glycerol together. In ml. |
+| `strain_id` | string |  |  |  | the ID every label and the log row carry; unset derives one from the host, the construct and the date, and says the shape is ours. |
+| `existing_ids` | string |  |  |  | the strain IDs the collection already holds, separated by commas. An ID that collides is refused, because two vials answering to one ID cannot be read back. Advanced. |
+| `made_by` | string |  |  |  | who made the stock, as it should appear on the label and the log row. |
+| `date` | string |  |  |  | the date the stock was made [YYYY-MM-DD]; unset uses today. |
+| `box` | string |  |  |  | the box the vials go into; unset names it after the host strain. |
+| `box_rows` | number |  | `9` | 1–16 | rows in the box, lettered from A. Advanced. |
+| `box_cols` | number |  | `9` | 1–16 | columns in the box, numbered from 1. Advanced. |
+| `occupied` | string |  |  |  | positions in the box that already hold a vial, separated by commas (`A1, A2, B7`). The plan fills around them and refuses a box with no room. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `vials` | any |  | one row per vial: its position in the box, its volume and the label lines to print on it |
+| `log_row` | any |  | the strain log row: construct, markers, host and genotype, selection, date, who made it, glycerol, vials, location, storage and the verification evidence it rests on |
+| `box_map` | any |  | the freezer box: its size, what was already taken, the positions this entry takes and what is free after it |
+| `refusals` | any |  | what cannot be archived as asked, each with the change that clears it |
+| `checks` | any |  | every check the plan ran before the vials go in, with the document or the rule behind it |
+| `plan` | string |  | the record as Markdown: the page to print and work from, with every source and its terms |
+| `log_csv` | string |  | the strain log row as a CSV the collection's sheet can take: a header and this entry |
+| `labels_csv` | string |  | the label sheet: one row per vial plus the box label, each line of the label its own column |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "plan_glycerol_stock",
+  "arguments": {
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
 ### plan_thermocycler_program
 
 **Plan thermocycler program**: _What cycling program does this amplicon need on this polymerase, by its manufacturer's protocol?_
@@ -2159,6 +2725,95 @@ Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), sha
     "amplicon_bp": "<number>",
     "gc_percent": "<number>",
     "anneal_c": "<number>",
+    "_subject": {
+      "sequence": "<bases, or use accession / sample / file>"
+    }
+  }
+}
+```
+
+</details>
+
+[↑ top](#contents)
+
+---
+
+### plan_transformation_selection
+
+**Plan transformation selection**: _Which plates do I pour, how much do I spread on them, and what do I plate beside them?_
+
+Turn a construct, a host strain and a transformation method into the plate-ready plan: which antibiotic at which working concentration for that strain and that plasmid's copy number, how much of the recovery to spread over how many plates to land on countable colonies, the recovery time and temperature the protocol and the marker between them require, the controls to plate with what each one rules out, and the colonies to expect with the efficiency assumption stated. Concentrations, stocks, protocol steps, strain genotypes and transformation efficiencies are read from the suppliers' own published documents (NEB, Addgene, Invitrogen, QIAGEN, IDT) and every row names the document it came from; a number the tool chose itself says so and claims no authority. Cases that cannot work are refused with the specific fix: an antibiotic the construct carries no marker for, two antibiotics one marker already covers, a bacteriostatic and a bactericidal drug asked to share one plate, a strain whose chromosome is already resistant, blue/white screening in a strain with no lacZΔM15, and a low- or single-copy construct plated at the high-copy end of the range. Returns the plan as Markdown and as a CSV of every row that carries a number.
+
+<sub>read-only · runs locally on the engine</sub>
+
+**Assumes:**
+- The construct's markers are the ones named: this plan reads marker names, not a sequence, so a marker nobody listed is a marker nobody selects for.
+- Transformation efficiency scales linearly with the amount of DNA and with the fraction of the recovery plated, which is the suppliers' own definition of cfu/µg.
+- A supplier's published efficiency was measured on supercoiled control plasmid; the plan takes the LOW end of the published range and applies the published penalties on top of it.
+
+**Does not:**
+- It plans the plate; it does not predict whether the build itself worked.
+- The colony count is an order-of-magnitude estimate with its assumption printed beside it, never a prediction.
+- Every supplier figure is an offline cache read on the date the row states: a reformulated product or a reissued protocol is not seen until the cache is refreshed.
+- Only the antibiotics, strains, methods and origins in the cached set can be planned. A strain whose supplier publishes no efficiency gets no colony estimate rather than an invented one.
+- Nothing here covers eukaryotic selection (G418, hygromycin, puromycin in mammalian cells) or electroporation field settings.
+
+**Validated:** against the reference implementation by 1 golden suite.
+
+**Reads bundled data:** selection-protocols.json
+
+**Arguments**
+
+| Argument | Type | Required | Default | Range | Description |
+|---|---|---|---|---|---|
+| `title` | string |  |  |  | what the plan is called at the top of the page; unset names it after the construct and the strain. |
+| `construct` | string |  |  |  | the construct's name, as it should appear on the page. |
+| `markers` | string |  | `"AmpR"` |  | the resistance markers the construct carries, as a plasmid map spells them, separated by commas (`AmpR, KanR`). This is what every selection is checked against: an antibiotic with no marker here is refused. |
+| `origin` | `"unknown"` · `"pUC"` · `"pBR322"` · `"pET"` · `"ColE1"` · `"p15A"` · `"pSC101"` · `"R6K"` · `"CloDF13"` · `"BAC"` |  | `"pUC"` |  | the origin of replication, which sets the copy number and so the concentration. `unknown` makes the plan assume a high-copy cloning vector and say that it did. Values: unknown (Not known), pUC (pUC (pMB1 derivative) · ~500–700 copies), pBR322 (pBR322 (pMB1) · ~15–20 copies), pET (pET / pGEX (pBR322 ori) · ~15–20 copies), ColE1 (ColE1 · ~15–20 copies), p15A (pACYC (p15A) · ~10 copies), pSC101 (pSC101 · ~5 copies), R6K (pR6K (needs the pir gene) · ~15–20 copies), CloDF13 (pCDF (CloDF13) · ~20–40 copies), BAC (BAC / F factor · 1 copies). |
+| `copy_class` | `"auto"` · `"single"` · `"low"` · `"medium"` · `"high"` |  | `"auto"` |  | override the copy number the origin implies. Values: auto (From the origin), single (Single copy), low (Low copy), medium (Medium copy), high (High copy). Advanced. |
+| `length_kb` | number |  |  | 0.1–300 | the construct's length [kb]; over 10 kb the plan says to use electrocompetent cells. In kb. |
+| `strain` | `"neb-5-alpha"` · `"neb-10-beta"` · `"neb-stable"` · `"neb-turbo"` · `"top10"` · `"mach1-t1r"` · `"omnimax-2-t1r"` · `"stbl3"` · `"bl21-de3"` · `"dam-dcm"` |  | `"neb-5-alpha"` |  | the host strain: its published genotype decides blue/white and whether its chromosome is already resistant, and its published efficiency drives the colony estimate. Values: neb-5-alpha (NEB · NEB 5-alpha), neb-10-beta (NEB · NEB 10-beta), neb-stable (NEB · NEB Stable), neb-turbo (NEB · NEB Turbo), top10 (Invitrogen · One Shot TOP10), mach1-t1r (Invitrogen · Mach1-T1R), omnimax-2-t1r (Invitrogen · OmniMAX 2-T1R), stbl3 (Invitrogen · Stbl3), bl21-de3 (NEB · BL21(DE3)), dam-dcm (NEB · dam⁻/dcm⁻). |
+| `method` | `"neb-high-efficiency"` · `"thermo-one-shot"` · `"thermo-rapid-amp"` · `"addgene-chemical"` · `"electroporation"` |  | `"neb-high-efficiency"` |  | the transformation protocol, whose own published times, temperatures and volumes the plan prints. Values: neb-high-efficiency (Chemical, high efficiency (NEB C2987H)), thermo-one-shot (Chemical, One Shot (Invitrogen)), thermo-rapid-amp (Chemical, rapid: ampicillin only (Invitrogen)), addgene-chemical (Chemical, general (Addgene)), electroporation (Electroporation (Invitrogen ElectroComp)). |
+| `antibiotics` | string |  |  |  | the antibiotics to put in the plates, separated by commas. Leave it empty and the plan refuses, because a plate with no drug selects nothing. |
+| `blue_white` | boolean |  | `false` |  | screen blue/white as well, which is refused where the strain carries no lacZΔM15 to complement. |
+| `dna_ng` | number |  | `1` | 0.001–1000 | DNA into the transformation [ng]. In ng. |
+| `dna_kind` | `"plasmid"` · `"ligation"` · `"assembly"` |  | `"ligation"` |  | what the DNA is: a ligation or an assembly transforms about 10-fold worse than an intact plasmid, and it owes the religation controls an intact plasmid does not. Values: plasmid (Intact plasmid), assembly (Assembly reaction). |
+| `plate_volume` | number |  |  | 1–500 | force the volume spread on the primary plate [µl]; unset lets the plan pick the volume and the dilution that land inside the countable window. In µl. |
+| `recovery_volume` | number |  |  | 50–2000 | the recovery volume [µl]; unset takes the protocol's own. In µl. Advanced. |
+| `recovery_minutes` | number |  |  | 0–240 | the outgrowth [min]; shorter than the protocol's own is priced into the colony estimate at the supplier's published 2-fold per 15 minutes. In min. Advanced. |
+| `efficiency` | number |  |  | 1000–100000000000 | override the strain's published transformation efficiency [cfu/µg] with one you measured. In cfu/µg. Advanced. |
+| `ampicillin_ug_ml` | number |  |  | 0–1000 | Ampicillin in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 100–200 µg/ml is the published range. In µg/ml. Advanced. |
+| `carbenicillin_ug_ml` | number |  |  | 0–1000 | Carbenicillin in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 100 µg/ml is the published range. In µg/ml. Advanced. |
+| `kanamycin_ug_ml` | number |  |  | 0–1000 | Kanamycin in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 50–100 µg/ml is the published range. In µg/ml. Advanced. |
+| `chloramphenicol_ug_ml` | number |  |  | 0–1000 | Chloramphenicol in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 5–25 µg/ml is the published range. In µg/ml. Advanced. |
+| `tetracycline_ug_ml` | number |  |  | 0–1000 | Tetracycline in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 10 µg/ml is the published range. In µg/ml. Advanced. |
+| `spectinomycin_ug_ml` | number |  |  | 0–1000 | Spectinomycin in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 7.5–50 µg/ml is the published range. In µg/ml. Advanced. |
+| `streptomycin_ug_ml` | number |  |  | 0–1000 | Streptomycin in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 25–100 µg/ml is the published range. In µg/ml. Advanced. |
+| `zeocin_ug_ml` | number |  |  | 0–1000 | Zeocin (bleomycin family) in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 5–100 µg/ml is the published range. In µg/ml. Advanced. |
+| `erythromycin_ug_ml` | number |  |  | 0–1000 | Erythromycin in the plate [µg/ml]. Unset takes the plan's own pick for this copy number; 50–100 µg/ml is the published range. In µg/ml. Advanced. |
+
+Plus [`_subject` and `_files`](../protocol.md#naming-the-molecule-_subject), shared by every tool that acts on a record.
+
+<details><summary><b>Output</b> (<code>structuredContent</code>)</summary>
+
+| Field | Type | Unit | Description |
+|---|---|---|---|
+| `plates` | any |  | one row per plate to pour: the antibiotic, its working concentration, the marker it selects for, who chose the number and the stock volume per litre of agar |
+| `plating` | any |  | what to spread, at what dilution, over how many plates, and the colonies to expect with the assumption behind them |
+| `controls` | any |  | the controls to plate, each with what it rules out and what to expect from it |
+| `refusals` | any |  | what cannot be plated as asked, each with the change that clears it |
+| `checks` | any |  | every check the plan ran, with the document or the rule behind it |
+| `plan` | string |  | the plan as Markdown: the page to print and work from, with every source and its terms |
+| `plan_csv` | string |  | one row per number on the plan, for a worksheet or a plate log |
+
+</details>
+
+<details><summary><b>Minimal call</b></summary>
+
+```json
+{
+  "name": "plan_transformation_selection",
+  "arguments": {
     "_subject": {
       "sequence": "<bases, or use accession / sample / file>"
     }
